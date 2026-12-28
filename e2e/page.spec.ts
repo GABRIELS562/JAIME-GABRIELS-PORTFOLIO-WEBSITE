@@ -71,7 +71,7 @@ test.describe('chain of custody', () => {
 
     await page.getByRole('button', { name: 'Change a record' }).click()
     await expect(table.getByText('skipped')).toBeVisible()
-    await page.getByRole('button', { name: 'Check the records' }).click()
+    await page.getByRole('button', { name: 'Check records' }).click()
     await expect(page.getByText('Caught. Nothing matches from Scan onwards.')).toBeVisible()
     await expect(page.locator('.recomputed:not([data-match])')).toHaveCount(4)
     // The mismatch must be visible, not only labelled: each pair of drawings differs or agrees.
@@ -111,23 +111,25 @@ test.describe('chain of custody', () => {
     await expect(page.getByRole('button', { name: 'Change a record' })).toBeVisible()
   })
 
-  test('the page does not move at any step on a small phone', async ({ page }) => {
-    await page.setViewportSize(PHONE)
-    await openAtGate(page)
-    const heightOf = () => page.locator('.chain').evaluate((chain) => Math.round(chain.getBoundingClientRect().height))
-    const atGate = await heightOf()
-    for (const [button, message] of [
-      ['Approve release', /^Released/],
-      ['Change a record', /^The Scan record/],
-      ['Check the records', /^Caught/],
-      ['Run again', /^Waiting for your/],
-      ['Reject', /^Stopped/],
-    ] as const) {
-      await page.getByRole('button', { name: button }).click()
-      await page.getByText(message).waitFor()
-      expect(await heightOf(), button).toBe(atGate)
-    }
-  })
+  for (const width of [320, PHONE.width]) {
+    test(`the page does not move at any step on a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: PHONE.height })
+      await openAtGate(page)
+      const heightOf = () => page.locator('.chain').evaluate((chain) => Math.round(chain.getBoundingClientRect().height))
+      const atGate = await heightOf()
+      for (const [button, message] of [
+        ['Approve release', /^Released/],
+        ['Change a record', /^The Scan record/],
+        ['Check records', /^Caught/],
+        ['Run again', /^Waiting for your/],
+        ['Reject', /^Stopped/],
+      ] as const) {
+        await page.getByRole('button', { name: button }).click()
+        await page.getByText(message).waitFor()
+        expect(await heightOf(), button).toBe(atGate)
+      }
+    })
+  }
 })
 
 test.describe('themes and accessibility', () => {
@@ -140,7 +142,7 @@ test.describe('themes and accessibility', () => {
       await page.getByRole('button', { name: 'Approve release' }).click()
       await page.getByRole('button', { name: 'See the record' }).click()
       await page.getByRole('button', { name: 'Change a record' }).click()
-      await page.getByRole('button', { name: 'Check the records' }).click()
+      await page.getByRole('button', { name: 'Check records' }).click()
       await page.getByText('Caught. Nothing matches from Scan onwards.').waitFor()
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations).toEqual([])

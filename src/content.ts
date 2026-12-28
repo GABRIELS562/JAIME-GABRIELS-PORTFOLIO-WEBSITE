@@ -99,7 +99,7 @@ export const content = {
       approve: 'Approve release',
       reject: 'Reject',
       falsify: 'Change a record',
-      check: 'Check the records',
+      check: 'Check records',
       again: 'Run again',
       showRecord: 'See the record',
       hideRecord: 'Hide the record',

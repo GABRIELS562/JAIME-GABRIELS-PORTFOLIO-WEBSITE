@@ -73,7 +73,7 @@ export function ChainOfCustody() {
         <Trace state={state} records={records} checks={checks} isTampered={isTampered} />
       </div>
 
-      <div className="needs-js mt-1 flex min-h-36 flex-col gap-3 md:mt-4 md:min-h-12 md:flex-row md:items-center md:justify-between">
+      <div className="needs-js mt-1 flex min-h-40 flex-col max-[359px]:min-h-48 gap-3 md:mt-4 md:min-h-12 md:flex-row md:items-center md:justify-between">
         <p ref={status} tabIndex={-1} aria-live="polite" className={`text-title leading-snug font-bold outline-none ${isAwaiting ? 'text-signal-text' : ''}`}>
           {message}
         </p>
