@@ -72,14 +72,14 @@ test('after a release, one step leads to the next: falsify, check, caught, again
 
   await user.click(await screen.findByRole('button', { name: 'Change a record' }))
   await screen.findAllByText('skipped')
-  await user.click(screen.getByRole('button', { name: 'Check records' }))
+  await user.click(await screen.findByRole('button', { name: 'Check records' }))
 
   expect(await screen.findAllByText('no match')).toHaveLength(4)
   expect(screen.getAllByText('match')).toHaveLength(3)
   expect(screen.getByText('Caught. Nothing matches from Scan onwards.')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Check records' })).toBeNull()
 
-  await user.click(screen.getByRole('button', { name: 'Run again' }))
+  await user.click(await screen.findByRole('button', { name: 'Run again' }))
   expect(await screen.findByRole('button', { name: 'Approve release' })).toBeTruthy()
   expect(screen.queryByText('no match')).toBeNull()
 })
@@ -97,7 +97,7 @@ test('focus follows the story through falsifying and checking', async () => {
   await user.click(await screen.findByRole('button', { name: 'Approve release' }))
   await user.click(await screen.findByRole('button', { name: 'Change a record' }))
   expect(document.activeElement?.textContent).toMatch(/^The Scan record now says/)
-  await user.click(screen.getByRole('button', { name: 'Check records' }))
+  await user.click(await screen.findByRole('button', { name: 'Check records' }))
   await screen.findByText(/^Caught/)
   expect(document.activeElement?.textContent).toMatch(/^Caught/)
 })
@@ -141,6 +141,6 @@ test('phones name the approval stage, and the changed one once it is changed', a
   await screen.findByRole('button', { name: 'Change a record' })
   expect(phoneNames()).toEqual(['Approval'])
 
-  await user.click(screen.getByRole('button', { name: 'Change a record' }))
+  await user.click(await screen.findByRole('button', { name: 'Change a record' }))
   expect(phoneNames()).toEqual(['Scan', 'Approval'])
 })
