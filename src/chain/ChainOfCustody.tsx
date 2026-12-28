@@ -2,31 +2,36 @@ import { useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { content } from '../content'
 import './chain.css'
+import type { Check } from './hash'
 import { Ledger } from './Ledger'
 import { isOver, STAGES, type State } from './machine'
-import { Pipeline } from './Pipeline'
+import { Trace } from './Trace'
 import { useRelease } from './useRelease'
 
 const RECORD_ID = 'release-record'
 
-function describe({ phase, position }: State): string {
+function describeRun({ phase, position, hasWaitedLong }: State): string {
   const { messages, stages } = content.chain
   const stage = STAGES[position]
   if (phase === 'running' || phase === 'releasing') return stage ? `${stages[stage]} ${messages.running}` : ''
+  if (phase === 'awaiting' && hasWaitedLong) return messages.waitedLong
   return messages[phase]
+}
+
+function describeChecks(checks: readonly Check[]): string {
+  const { intact, broken } = content.chain.messages
+  const firstBroken = checks.findIndex(({ isMatch }) => !isMatch)
+  return firstBroken === -1 ? intact : `${broken.before} ${firstBroken + 1} ${broken.after}`
 }
 
 export function ChainOfCustody() {
   const panel = useRef<HTMLDivElement>(null)
   const status = useRef<HTMLParagraphElement>(null)
-  const recordStatus = useRef<HTMLParagraphElement>(null)
   const release = useRelease(panel)
   const { state, records, checks, canInspect, isTampered } = release
-  const { buttons, heading, note, messages, verified, noScript } = content.chain
-  // Phones only: the ledger stays closed until the visitor asks for it.
+  const { buttons, heading, note, messages, noScript } = content.chain
   const [isRecordOpen, setIsRecordOpen] = useState(false)
   const isAwaiting = state.phase === 'awaiting'
-  const isFinished = isOver(state.phase)
 
   // The pressed button disappears, so focus moves to the line that says what happened.
   const focusStatus = () => status.current?.focus({ preventScroll: true })
@@ -40,75 +45,54 @@ export function ChainOfCustody() {
   }
   const tamper = () => {
     release.tamperWithRecord()
-    recordStatus.current?.focus({ preventScroll: true })
+    focusStatus()
   }
   const runAgain = () => {
     release.runAgain()
     setIsRecordOpen(false)
     focusStatus()
   }
-  const firstBroken = checks?.indexOf(false) ?? -1
-  const verdict = checks && (firstBroken === -1 ? verified.intact : `${verified.broken} ${firstBroken + 1}.`)
+  const message = checks ? describeChecks(checks) : isTampered ? messages.tampered : describeRun(state)
 
   return (
-    <div ref={panel} role="group" aria-labelledby="chain-heading" className="chain rounded-ui border border-line-strong bg-surface">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-4 pt-4 md:px-6 md:pt-5">
-        <h2 id="chain-heading" className="font-semibold tracking-tight">{heading}</h2>
-        <p className="text-sm text-muted">{note}</p>
+    <div ref={panel} role="group" aria-labelledby="chain-heading" className="chain">
+      <div>
+        <h2 id="chain-heading" className="text-lead leading-tight font-extrabold text-balance">{heading}</h2>
+        <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{note}</p>
       </div>
 
-      <div className="flex justify-center px-4 pt-4 md:px-6 md:pt-6">
-        <Pipeline state={state} />
+      <div className="mt-5 md:mt-7">
+        <Trace state={state} records={records} checks={checks} />
       </div>
 
-      <div className="needs-js flex min-h-28 flex-col justify-center gap-3 px-4 pt-1 pb-4 md:min-h-18 md:flex-row md:items-center md:justify-between md:px-6 md:pt-0">
-        <div>
-          <p ref={status} tabIndex={-1} aria-live="polite" className={`outline-none ${isAwaiting ? 'font-medium text-signal-text' : ''}`}>
-            {describe(state)}
-          </p>
-          <p aria-live="polite" className="text-sm text-muted">
-            {isAwaiting && state.hasWaitedLong && messages.waitedLong}
-          </p>
-        </div>
-        <div className="flex gap-3">
+      <div className="needs-js mt-1 flex min-h-44 flex-col gap-3 md:mt-4 md:min-h-12 md:flex-row md:items-center md:justify-between">
+        <p ref={status} tabIndex={-1} aria-live="polite" className={`text-title leading-snug font-bold outline-none ${isAwaiting ? 'text-signal-text' : ''}`}>
+          {message}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {isAwaiting && (
             <>
               <Button variant="signal" onClick={approve}>{buttons.approve}</Button>
               <Button variant="secondary" onClick={reject}>{buttons.reject}</Button>
             </>
           )}
-          {isFinished && (
+          {canInspect && !isTampered && <Button variant="secondary" onClick={tamper}>{buttons.tamper}</Button>}
+          {canInspect && <Button variant="secondary" onClick={() => void release.verifyChain()}>{buttons.verify}</Button>}
+          {isOver(state.phase) && (
             <>
-              <span className="md:hidden">
-                <Button variant="secondary" expands={{ id: RECORD_ID, isOpen: isRecordOpen }} onClick={() => setIsRecordOpen((open) => !open)}>
-                  {isRecordOpen ? buttons.hideRecord : buttons.showRecord}
-                </Button>
-              </span>
-              <Button variant="secondary" onClick={runAgain}>{buttons.again}</Button>
+              <Button variant="quiet" onClick={runAgain}>{buttons.again}</Button>
+              <Button variant="quiet" expands={{ id: RECORD_ID, isOpen: isRecordOpen }} onClick={() => setIsRecordOpen((open) => !open)}>
+                {isRecordOpen ? buttons.hideRecord : buttons.showRecord}
+              </Button>
             </>
           )}
         </div>
       </div>
 
-      <div id={RECORD_ID} className={`needs-js border-t border-line ${isRecordOpen ? '' : 'max-md:hidden print:block'}`}>
-        <div className="px-4 py-1 md:px-6">
-          <Ledger records={records} checks={checks} isStopped={state.phase === 'stopping' || state.phase === 'stopped'} />
-        </div>
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 border-t border-line px-4 py-0.5 md:px-6">
-          <div className="flex gap-x-5">
-            {canInspect && (
-              <>
-                <Button variant="quiet" onClick={() => void release.verifyChain()}>{buttons.verify}</Button>
-                {!isTampered && <Button variant="quiet" onClick={tamper}>{buttons.tamper}</Button>}
-              </>
-            )}
-          </div>
-          <p ref={recordStatus} tabIndex={-1} aria-live="polite" className="text-sm text-muted outline-none max-md:pb-3">
-            {canInspect ? (verdict ?? (isTampered && messages.tampered)) : messages.inspectLater}
-          </p>
-        </div>
+      <div id={RECORD_ID} hidden={!isRecordOpen} className="mt-6">
+        <Ledger records={records} />
       </div>
-      <p className="needs-no-js border-t border-line px-4 py-4 text-muted md:px-6">{noScript}</p>
+      <p className="needs-no-js mt-4">{noScript}</p>
     </div>
   )
 }

@@ -34,15 +34,13 @@ const wait = () => act(() => new Promise((resolve) => setTimeout(resolve, A_WHIL
 /** The run is over and every record has its hash. */
 const runIsRecorded = async () => {
   await screen.findByRole('button', { name: 'Run again' })
-  await screen.findByRole('button', { name: 'Verify chain' })
+  await screen.findByRole('button', { name: 'Verify it' })
 }
 
-/** Rows that have been written, not the ones still waiting. */
 const rows = () =>
-  within(screen.getByRole('table'))
-    .getAllByRole('row')
+  within(screen.getByRole('table', { hidden: true }))
+    .getAllByRole('row', { hidden: true })
     .slice(1)
-    .filter((row) => !row.hasAttribute('data-pending'))
 
 test('approving releases and records who approved', async () => {
   const user = userEvent.setup()
@@ -64,7 +62,7 @@ test('rejecting stops the release and never deploys', async () => {
 
   await runIsRecorded()
   expect(rows().at(-1)?.textContent).toContain('production unchanged')
-  expect(within(screen.getByRole('table')).queryByText('Deploy')).toBeNull()
+  expect(within(screen.getByRole('table', { hidden: true })).queryByText('Deploy')).toBeNull()
 })
 
 test('verification passes, then fails from the tampered record onward', async () => {
@@ -73,15 +71,15 @@ test('verification passes, then fails from the tampered record onward', async ()
   await user.click(await screen.findByRole('button', { name: 'Approve release' }))
   await runIsRecorded()
 
-  await user.click(screen.getByRole('button', { name: 'Verify chain' }))
-  expect(await screen.findAllByText('valid')).toHaveLength(7)
+  await user.click(screen.getByRole('button', { name: 'Verify it' }))
+  expect(await screen.findAllByText('match')).toHaveLength(7)
 
-  await user.click(screen.getByRole('button', { name: 'Tamper with a record' }))
-  await screen.findByText('skipped')
-  await user.click(screen.getByRole('button', { name: 'Verify chain' }))
-  expect(await screen.findAllByText('broken')).toHaveLength(4)
-  expect(screen.getAllByText('valid')).toHaveLength(3)
-  expect(screen.getByText('The chain is broken from record 4.')).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: 'Tamper with it' }))
+  await screen.findAllByText('skipped')
+  await user.click(screen.getByRole('button', { name: 'Verify it' }))
+  expect(await screen.findAllByText('no match')).toHaveLength(4)
+  expect(screen.getAllByText('match')).toHaveLength(3)
+  expect(screen.getByText('No match from record 4 onwards.')).toBeTruthy()
 })
 
 test('focus moves to the outcome when the decision buttons go away', async () => {
@@ -95,8 +93,8 @@ test('focus moves to the explanation when the tamper button goes away', async ()
   const user = userEvent.setup()
   render(<ChainOfCustody />)
   await user.click(await screen.findByRole('button', { name: 'Reject' }))
-  await user.click(await screen.findByRole('button', { name: 'Tamper with a record' }))
-  expect(document.activeElement?.textContent).toMatch(/^The Scan record was changed/)
+  await user.click(await screen.findByRole('button', { name: 'Tamper with it' }))
+  expect(document.activeElement?.textContent).toMatch(/^The Scan record now says/)
 })
 
 test('nothing runs while off screen, and the run starts on scrolling to it', async () => {
@@ -123,5 +121,5 @@ test('nothing runs in a hidden tab, and the run starts when it comes to the fron
 test('the record cannot be tampered with before a decision', async () => {
   render(<ChainOfCustody />)
   await screen.findByRole('button', { name: 'Approve release' })
-  expect(screen.queryByRole('button', { name: 'Tamper with a record' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Tamper with it' })).toBeNull()
 })

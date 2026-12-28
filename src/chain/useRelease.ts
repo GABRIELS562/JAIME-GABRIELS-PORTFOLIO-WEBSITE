@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useState, type RefObject } from 'react'
-import { seal, tamper, verify, type SealedEntry } from './hash'
+import { seal, tamper, verify, type Check, type SealedEntry } from './hash'
 import { initialState, isOver, transition } from './machine'
 
 const STEP_MS = 1500 // four stages, so about six seconds to the gate
@@ -40,7 +40,7 @@ export function useRelease(ref: RefObject<Element | null>) {
   const [state, dispatch] = useReducer(transition, initialState)
   const [records, setRecords] = useState<readonly SealedEntry[]>([])
   const [isTampered, setIsTampered] = useState(false)
-  const [checks, setChecks] = useState<readonly boolean[] | null>(null)
+  const [checks, setChecks] = useState<readonly Check[] | null>(null)
   const isWatched = useIsWatched(ref)
   const { phase, entries } = state
 

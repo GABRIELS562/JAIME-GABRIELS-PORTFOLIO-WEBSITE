@@ -25,11 +25,14 @@ describe('hash chain', () => {
   })
 
   test('an untouched chain verifies', async () => {
-    expect(await verify(await seal(entries))).toEqual([true, true, true, true])
+    const sealed = await seal(entries)
+    expect(await verify(sealed)).toEqual(sealed.map(({ hash }) => ({ hash, isMatch: true })))
   })
 
   test.each(entries.map((_, index) => index))('changing record %i breaks it and every later one', async (index) => {
-    const checks = await verify(tamper(await seal(entries), index, 'changed'))
-    expect(checks).toEqual(entries.map((_, at) => at < index))
+    const sealed = await seal(entries)
+    const checks = await verify(tamper(sealed, index, 'changed'))
+    expect(checks.map(({ isMatch }) => isMatch)).toEqual(entries.map((_, at) => at < index))
+    expect(checks[index]?.hash).not.toBe(sealed[index]?.hash)
   })
 })

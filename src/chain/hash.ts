@@ -29,17 +29,20 @@ export async function seal(entries: readonly Entry[]): Promise<readonly SealedEn
   return sealed
 }
 
+/** `hash` is what the record's hash should be, given everything before it. */
+export type Check = { readonly isMatch: boolean; readonly hash: string }
+
 /**
  * Recomputes the chain from the first record. Each hash is built on the
  * recomputed one before it, so a changed record fails and so does every
  * record after it.
  */
-export async function verify(records: readonly SealedEntry[]): Promise<readonly boolean[]> {
+export async function verify(records: readonly SealedEntry[]): Promise<readonly Check[]> {
   let prev = GENESIS
-  let checks: readonly boolean[] = []
+  let checks: readonly Check[] = []
   for (const record of records) {
     const hash = await hashRecord(record, prev)
-    checks = [...checks, hash === record.hash && prev === record.prev]
+    checks = [...checks, { hash, isMatch: hash === record.hash && prev === record.prev }]
     prev = hash
   }
   return checks
