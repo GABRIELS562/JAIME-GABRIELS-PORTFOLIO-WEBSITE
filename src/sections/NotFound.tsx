@@ -5,8 +5,8 @@ export function NotFound() {
   const { notFound } = content
   return (
     <main className="page flex min-h-svh flex-col items-start justify-center py-16">
-      <p className="label text-muted">404</p>
-      <h1 className="heading mt-4">{notFound.title}</h1>
+      <p className="font-bold text-muted">404</p>
+      <h1 className="heading mt-2">{notFound.title}</h1>
       <p className="mt-3 mb-8 text-story text-muted">{notFound.text}</p>
       <ButtonLink target={{ status: 'ready', value: '/' }}>{notFound.home}</ButtonLink>
     </main>

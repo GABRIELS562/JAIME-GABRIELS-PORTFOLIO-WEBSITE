@@ -1,25 +1,17 @@
 import { build } from '../build'
 import { content } from '../content'
 
-const LINK = 'underline decoration-line-strong underline-offset-4 hover:decoration-text'
+const LINK = 'underline underline-offset-4 hover:decoration-2'
 const SHORT_SHA = 7
 
 export function Footer() {
   const { footer, site } = content
   const sha = build.sha.slice(0, SHORT_SHA)
   return (
-    <footer className="border-t border-line">
-      <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-2 py-7 text-sm text-muted">
-        <p>
-          {footer.lead}{' '}
-          {footer.steps.map(({ id, label }, index) => (
-            <span key={id}>
-              {index > 0 && ' → '}
-              <span className={id === 'approval' ? 'text-signal-text' : 'text-text'}>{label}</span>
-            </span>
-          ))}
-        </p>
-        <p className="font-mono text-xs">
+    <footer className="bg-text text-bg">
+      <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-2 border-t border-current/30 py-7 text-[0.9375rem]">
+        {build.isRelease && <p>{`${footer.lead} ${footer.steps.map(({ label }) => label).join(' → ')}`}</p>}
+        <p className="on-ink">
           {build.isRelease ? (
             <a href={`${site.source}/commit/${build.sha}`} className={LINK}>{sha}</a>
           ) : (

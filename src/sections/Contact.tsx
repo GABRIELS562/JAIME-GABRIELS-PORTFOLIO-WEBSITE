@@ -1,24 +1,22 @@
-import { Actions } from '../components/Actions'
+import { ButtonLink } from '../components/ButtonLink'
 import { content } from '../content'
 
 export function Contact() {
-  const { contact, person } = content
+  const { actions, contact, person } = content
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="border-t border-line bg-surface">
-      <div className="page grid items-end gap-x-12 gap-y-8 py-14 md:py-20 lg:grid-cols-[3fr_2fr]">
-        <div>
-          <h2 id="contact-heading" className="text-story text-muted">{contact.heading}</h2>
-          <p className="mt-2">
-            <a
-              href={`mailto:${person.email}`}
-              className="text-email font-medium tracking-tight text-accent-text underline decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-text"
-            >
-              {person.email}
-            </a>
-          </p>
-        </div>
-        <div className="lg:justify-self-end">
-          <Actions hasEmail={false} />
+    <section id="contact" aria-labelledby="contact-heading" className="on-ink bg-text text-bg">
+      <div className="page py-16 md:py-24">
+        <h2 id="contact-heading" className="heading max-w-[20ch]">{contact.heading}</h2>
+        <p className="mt-4 text-story leading-snug">{contact.text}</p>
+        <p className="mt-8 text-lead font-bold">
+          <a href={`mailto:${person.email}`} className="underline decoration-2 underline-offset-[0.2em] hover:decoration-4">
+            {person.email}
+          </a>
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink target={person.cv} variant="inverse" download>{actions.cv}</ButtonLink>
+          <ButtonLink target={person.linkedin} variant="inverse">{actions.linkedin}</ButtonLink>
+          <ButtonLink target={person.github} variant="inverse">{actions.github}</ButtonLink>
         </div>
       </div>
     </section>

@@ -10,6 +10,8 @@ export type MaybeSupplied = Supplied | Todo
 const ready = (value: string): Supplied => ({ status: 'ready', value })
 const todo = (need: string): Todo => ({ status: 'todo', need })
 
+const DRIFT_REPO = 'https://github.com/GABRIELS562/calibration-drift-detection'
+
 export const content = {
   site: {
     url: 'https://devops.lucidbuilds.co.za',
@@ -20,14 +22,30 @@ export const content = {
     title: 'DevOps Engineer',
     email: 'jgabriels26@gmail.com',
     github: ready('https://github.com/GABRIELS562'),
-    linkedin: todo('LinkedIn URL, confirmed by Jaime'),
-    cv: todo('CV PDF in public/cv/'),
+    linkedin: ready('https://www.linkedin.com/in/jaimegabriels'),
+    cv: todo('CV PDF without a phone number, in public/cv/'),
+    /** For search engines only. The page leaves the full list to the CV. */
+    skills: [
+      'DevOps',
+      'Platform engineering',
+      'Kubernetes',
+      'OpenShift',
+      'Helm',
+      'Argo CD',
+      'GitLab CI/CD',
+      'GitHub Actions',
+      'Terraform',
+      'AWS',
+      'HashiCorp Vault',
+      'Prometheus',
+      'Grafana',
+      'Python',
+    ],
   },
   nav: {
     links: [
-      { label: 'Work', href: '#work' },
-      { label: 'Projects', href: '#projects' },
-      { label: 'Background', href: '#background' },
+      { label: 'Why approval', href: '#why' },
+      { label: 'What went wrong', href: '#lessons' },
       { label: 'Contact', href: '#contact' },
     ],
     cv: 'CV',
@@ -38,22 +56,22 @@ export const content = {
   },
   hero: {
     story:
-      'I run CI/CD, releases and environments for 40 production microservices. My first 16 years were in an audited forensic laboratory.',
-    facts: ['Cape Town, South Africa', 'One month’s notice', 'Open to relocation'],
+      'I run CI/CD, releases and environments for 40 production microservices. Before software, I spent 16 years as a forensic DNA analyst, giving expert evidence in court.',
+    facts: ['Kubernetes certified (CKA)', 'Cape Town', 'Open to relocation'],
   },
   actions: { email: 'Email me', cv: 'Download CV', linkedin: 'LinkedIn', github: 'GitHub' },
   chain: {
-    heading: 'Nothing ships without approval. Try it.',
-    note: 'Simulated release, real SHA-256 hashes',
+    heading: 'This release goes nowhere until you approve it.',
+    note: 'The release is simulated. The peaks are drawn from real SHA-256 hashes.',
     pipelineLabel: 'Release pipeline',
-    ledgerLabel: 'Release ledger',
+    ledgerLabel: 'Release record',
     noScript: 'This demonstration needs JavaScript. The rest of the page does not.',
     stages: {
       commit: 'Commit',
       build: 'Build',
       test: 'Test',
       scan: 'Scan',
-      gate: 'Approval gate',
+      gate: 'Approval',
       deploy: 'Deploy',
       monitor: 'Monitor',
     },
@@ -61,232 +79,121 @@ export const content = {
     statuses: {
       waiting: 'waiting',
       running: 'in progress',
-      awaiting: 'awaiting you',
-      done: 'done',
-      rejected: 'rejected',
+      awaiting: 'waiting for you',
+      notRun: 'not run',
     },
-    columns: { time: 'Time', stage: 'Stage', result: 'Result', prev: 'Prev', hash: 'Hash' },
-    checks: { valid: 'valid', broken: 'broken' },
+    columns: { time: 'Time', stage: 'Stage', result: 'Result', prev: 'Previous hash', hash: 'Hash' },
+    checks: { match: 'match', noMatch: 'no match' },
     messages: {
       idle: 'Ready',
       running: 'in progress',
-      awaiting: 'Awaiting your approval.',
-      released: 'Released. Your approval is recorded.',
+      awaiting: 'Waiting for your decision.',
+      waitedLong: 'Still waiting. It never approves itself.',
+      released: 'Released. Your approval is on record.',
       stopping: 'Rejected. Stopping the release.',
       stopped: 'Stopped. Production is unchanged.',
-      inspectLater: 'After your decision you can verify this record, or tamper with it.',
-      waitedLong: 'Still waiting. It never approves itself.',
-      tampered: 'The Scan record was changed after the fact. Verify the chain to see what breaks.',
-    },
-    verified: {
-      intact: 'Every hash recomputed. The chain is intact.',
-      broken: 'The chain is broken from record',
+      tampered: 'The Scan record now says “skipped”. Verify it.',
+      intact: 'Every record matches.',
+      broken: { before: 'No match from record', after: 'onwards.' },
     },
     buttons: {
       approve: 'Approve release',
       reject: 'Reject',
+      tamper: 'Tamper with it',
+      verify: 'Verify it',
       again: 'Run again',
       showRecord: 'See the record',
       hideRecord: 'Hide the record',
-      verify: 'Verify chain',
-      tamper: 'Tamper with a record',
     },
   },
-  work: {
-    heading: 'What I run now',
-    context: 'IT consultancy, contracted to a leading telecommunications company',
-    lead: 'I own CI/CD, releases and environments for a production Java platform.',
-    numbers: [
-      { value: 40, label: 'microservices in production' },
-      { value: 4, label: 'OpenShift clusters' },
-      { value: 2, label: 'data centres' },
+  why: {
+    heading: 'Why I care about approval',
+    paragraphs: [
+      'For 16 years I analysed DNA and gave expert evidence in court. A result only counted if I could show every hand the sample had passed through.',
+      'Then I moved into software, and the questions stayed the same. What changed? Who approved it? When? If nobody can answer, the release should not have gone out.',
     ],
-    outcomes: [
-      'Replaced manual deployments with gated GitLab pipelines: staged rollout, automated rollback.',
-      'Moved all 40 services to a supported Java runtime.',
-      'Rotate secrets with HashiCorp Vault, under change control.',
-    ],
-    soleTag: 'Sole DevOps engineer',
-    projects: [
-      {
-        title: 'Virtual machines to OpenShift',
-        text: 'Pipeline, container images and autoscaling Helm charts for a production Python automation platform.',
-      },
-      {
-        title: 'New eight-service platform',
-        text: 'From supplier handover to OpenShift staging, with air-gapped, checksum-verified image releases.',
-      },
-    ],
-    keywordsLabel: 'Tools',
-    keywords: [
-      'Kubernetes',
-      'OpenShift',
-      'Helm',
-      'Argo CD',
-      'GitLab CI/CD',
-      'GitHub Actions',
-      'Terraform',
-      'AWS',
-      'Vault',
-      'Prometheus',
-      'Grafana',
-      'ELK',
-      'Python',
-      'Bash',
+    /** Months set the length of each part of the line. `to: null` means today. */
+    career: [
+      { dates: '2008 to 2024', from: '2008-06', to: '2024-03', text: 'Forensic DNA analyst, SAPS Forensic Science Laboratory' },
+      { dates: '2024 to 2025', from: '2024-04', to: '2025-12', text: 'Built and ran a laboratory information system, LabDNA Scientific' },
+      { dates: '2025 to today', from: '2025-12', to: null, text: 'DevOps engineer, IT consultancy' },
     ],
   },
-  projects: {
-    heading: 'Built to be inspected',
-    source: 'Read the source',
-    decisionsLabel: 'Decisions',
+  lessons: {
+    heading: 'What went wrong, and what I changed',
+    intro:
+      'I built a system that replays years of real gas sensor readings and watches for drift. When the sensors drift, it prepares a new model, but the pipeline cannot put that model into use. That takes a person, with their name and reason on record. These are the parts that did not go to plan.',
+    evidence: 'Read the record',
     items: [
       {
-        id: 'drift',
-        title: 'Calibration drift detection',
-        summary:
-          'Sensors drift, and a model trained on old readings goes wrong quietly. A replacement is prepared automatically, but only a named person can promote it.',
-        diagram: {
-          summary:
-            'A new batch is checked for drift. A rejected batch produces a candidate model, which waits at an approval gate. Only an approved model reaches production. The check, the candidate and the decision are each written to a hash-chained audit trail.',
-          nodes: [
-            { id: 'batch', label: 'New batch', note: 'sensor readings', at: [0, 0] },
-            { id: 'check', label: 'Drift check', note: 'automatic', at: [1, 0] },
-            { id: 'candidate', label: 'Candidate', note: 'automatic', at: [2, 0] },
-            { id: 'gate', label: 'Approval', note: 'a named person', at: [3, 0], kind: 'gate' },
-            { id: 'production', label: 'Production', note: 'Argo CD, K3s', at: [4, 0] },
-            { id: 'audit', label: 'Audit trail', note: 'hash-chained', at: [1, 1], span: 3 },
-          ],
-          edges: [
-            ['batch', 'check'],
-            ['check', 'candidate'],
-            ['candidate', 'gate'],
-            ['gate', 'production'],
-            ['check', 'audit'],
-            ['candidate', 'audit'],
-            ['gate', 'audit'],
-          ],
-        },
-        decisions: [
-          {
-            node: 'production',
-            choice: 'What went wrong: the cluster ran an old image',
-            reason:
-              'A moving tag hid it, while Git suggested otherwise. CI now commits the exact image digest, and Argo CD deploys that.',
-          },
-          {
-            node: 'candidate',
-            choice: 'Retraining makes a candidate, never a deployment',
-            reason: 'A model that replaces itself cannot show who judged it fit for use.',
-          },
-          {
-            node: 'audit',
-            choice: 'The log is tamper-evident, not tamper-proof',
-            reason: 'Every decision is chained with SHA-256 and checked daily. The docs say what that does not cover.',
-          },
+        id: 'alarm',
+        title: 'My alarm went off every single time',
+        paragraphs: [
+          'The textbook test for drift flagged every batch of readings, from the first one on. An alarm that never stops is an alarm nobody reads.',
+          'So I went back to the rules laboratories use to judge their own instruments. Three batches passed, the fourth gave an early warning, and after that the alarm named the exact sensors to check.',
         ],
-        repo: ready('https://github.com/GABRIELS562/calibration-drift-detection'),
+        source: `${DRIFT_REPO}/blob/main/docs/adr/0003-drift-thresholds.md`,
       },
       {
-        // Decisions appear once `repo` is ready: they need source to back them.
-        id: 'gitops',
-        title: 'GitOps on OpenShift',
-        summary:
-          'CI builds and scans, but holds no cluster credential. Argo CD pulls from Git, reverts manual changes in dev and test, and leaves production for a person to sync.',
-        diagram: {
-          summary:
-            'A merged pull request triggers a build and scan. The build commits an image digest to Git. Argo CD reads Git and syncs dev and test automatically. Production waits for a person to press sync.',
-          nodes: [
-            { id: 'pr', label: 'Pull request', note: 'validated', at: [0, 0] },
-            { id: 'ci', label: 'Build and scan', note: 'no cluster access', at: [1, 0] },
-            { id: 'git', label: 'Git', note: 'image digest', at: [2, 0] },
-            { id: 'argo', label: 'Argo CD', note: 'pulls from Git', at: [3, 0] },
-            { id: 'dev', label: 'Dev and test', note: 'automatic sync', at: [4, 0] },
-            { id: 'prod', label: 'Production', note: 'manual sync', at: [4, 1], kind: 'gate' },
-          ],
-          edges: [
-            ['pr', 'ci'],
-            ['ci', 'git'],
-            ['git', 'argo'],
-            ['argo', 'dev'],
-            ['argo', 'prod'],
-          ],
-        },
-        decisions: [
-          {
-            node: 'dev',
-            choice: 'A database outage must not restart the app',
-            reason:
-              'The database check is in readiness, never liveness. Pods stop taking traffic but stay warm, with their logs.',
-          },
-          {
-            node: 'ci',
-            choice: 'CI holds no cluster credential',
-            reason: 'A pipeline that logs in to every cluster ends up holding a production credential for each one.',
-          },
-          {
-            node: 'prod',
-            choice: 'Production has no automatic sync',
-            reason: 'Dev and test follow Git on their own. A person decides when production moves.',
-          },
+        id: 'control',
+        title: 'I documented a control that did not exist',
+        paragraphs: [
+          'I wrote that no model could reach production without a named reviewer. The workflow was there. The GitHub setting that enforces it was not. For three days, my own document was wrong.',
+          'I turned the setting on and left the mistake in the record. You cannot see that setting by reading the code, so the record now says how to check it.',
         ],
-        repo: todo('Public repo URL for the GitOps demo. Its decisions appear with it.'),
-      },
-    ],
-  },
-  background: {
-    heading: 'Forensic scientist turned infrastructure engineer',
-    barLabels: { start: 'Forensic laboratory', end: 'Software and infrastructure' },
-    /** Months set the length of each part of the bar. `to: null` means today. */
-    roles: [
-      {
-        dates: '2008 to 2024',
-        from: '2008-06',
-        to: '2024-03',
-        role: 'Forensic Analyst',
-        place: 'SAPS Forensic Science Laboratory',
-        text: 'DNA casework, and expert testimony in court. Evidence only counts if every hand it passed through is on record.',
+        source: `${DRIFT_REPO}/blob/main/docs/adr/0004-gated-promotion.md`,
       },
       {
-        dates: '2024 to 2025',
-        from: '2024-04',
-        to: '2025-12',
-        role: 'Software Developer & DevOps Engineer',
-        place: 'LabDNA Scientific',
-        text: 'Designed and ran a production laboratory information system.',
-      },
-      {
-        dates: '2025 to present',
-        from: '2025-12',
-        to: null,
-        role: 'DevOps Engineer',
-        place: 'IT consultancy',
-        text: 'I hold a release to the same standard as evidence: what changed, who approved it, and when.',
+        id: 'memory',
+        title: 'Nothing said it was memory',
+        paragraphs: [
+          'On the real cluster, health checks timed out and the service kept dropping in and out. None of the symptoms pointed at the cause.',
+          'The model registry was hitting its 1 GiB limit and being killed. The tests had passed. Real infrastructure found five faults that they did not, and I wrote down all five.',
+        ],
+        source: `${DRIFT_REPO}/blob/main/docs/deployment.md`,
       },
     ],
-    certificationsLabel: 'Certified',
-    topCertifications: [
-      'Certified Kubernetes Administrator (CKA)',
-      'AWS Solutions Architect Associate',
-      'HashiCorp Terraform Associate',
-    ],
-    more: 'More certifications and education',
-    otherCertifications: [
-      'AWS AI Practitioner',
-      'AWS AI Business Strategist',
-      'Microsoft Azure Fundamentals',
-      'AWS Cloud Practitioner',
-      'PCAP Python Associate',
-      'In progress: AWS Solutions Architect Professional, March 2027',
-    ],
-    education: [
-      { award: ready('B.Sc. Biotechnology'), place: 'University of the Western Cape', year: '2007' },
-      { award: todo('Exact name of the master’s degree'), place: 'UNISA School of Business Leadership', year: '2017' },
-    ],
+    /** Batches 2 to 10, from docs/drift-summary.md and docs/westgard-summary.md in the project. */
+    alarms: {
+      summary:
+        'Nine batches of readings, judged two ways. The textbook rule raised the alarm on all nine. The laboratory rule passed three, warned on one, and raised the alarm on five.',
+      rules: [
+        { label: 'Textbook rule', verdicts: ['alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm'] },
+        { label: 'Laboratory rule', verdicts: ['pass', 'pass', 'pass', 'warning', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm'] },
+      ],
+      key: { pass: 'pass', warning: 'warning', alarm: 'alarm' },
+    },
+    diagramHeading: 'How it works',
+    source: 'Read the source',
+    repo: ready(DRIFT_REPO),
+    diagram: {
+      summary:
+        'A new batch is checked for drift. A rejected batch produces a candidate model, which waits at an approval gate. Only an approved model reaches production. The check, the candidate and the decision are each written to a hash-chained audit trail.',
+      nodes: [
+        { id: 'batch', label: 'New batch', note: 'sensor readings', at: [0, 0] },
+        { id: 'check', label: 'Drift check', note: 'automatic', at: [1, 0] },
+        { id: 'candidate', label: 'New model', note: 'automatic', at: [2, 0] },
+        { id: 'gate', label: 'Approval', note: 'a named person', at: [3, 0], kind: 'gate' },
+        { id: 'production', label: 'Production', note: 'Argo CD, K3s', at: [4, 0] },
+        { id: 'audit', label: 'Audit trail', note: 'hash-chained', at: [1, 1], span: 3 },
+      ],
+      edges: [
+        ['batch', 'check'],
+        ['check', 'candidate'],
+        ['candidate', 'gate'],
+        ['gate', 'production'],
+        ['check', 'audit'],
+        ['candidate', 'audit'],
+        ['gate', 'audit'],
+      ],
+    },
   },
   contact: {
     heading: 'Hiring for DevOps or platform engineering?',
+    text: 'I am in Cape Town, open to relocating, and on one month’s notice.',
   },
   footer: {
+    /** Shown only on a build that went through the pipeline. */
     lead: 'This site ships through a gate too:',
     /** Each id is a job in .github/workflows/deploy.yml, except the gate. */
     steps: [
@@ -296,7 +203,7 @@ export const content = {
       { id: 'smoke', label: 'live test' },
     ],
     localBuild: 'local build',
-    source: 'Source',
+    source: 'Source of this site',
   },
   notFound: {
     title: 'Page not found',
