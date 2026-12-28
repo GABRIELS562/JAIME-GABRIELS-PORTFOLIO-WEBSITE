@@ -46,5 +46,5 @@ Design choices: [`docs/decisions.md`](docs/decisions.md).
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The text, name and images are
-© Jaime Gabriels, all rights reserved. Inter and JetBrains Mono are under the
+© Jaime Gabriels, all rights reserved. Atkinson Hyperlegible Next and Mono are under the
 SIL Open Font License ([`licences/`](licences)).

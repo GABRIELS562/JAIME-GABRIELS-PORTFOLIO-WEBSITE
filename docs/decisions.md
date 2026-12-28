@@ -22,21 +22,25 @@ Splitting them would cost more requests than it saves.
 `public/theme.js` is a file, so the Content-Security-Policy has no exceptions.
 The local preview sends the production headers, so the tests run under it.
 
-**Separate text shades.** The base cyan, amber, green and red are too weak to
-read as small text on a light background. Each has a `-text` shade that passes
-WCAG AA, and `tokens.test.ts` fails if one stops passing.
+**The hash is the identity.** A DNA analyst decides whether two profiles match.
+Each record's hash is drawn as a row of peaks, so a changed record is something
+you can see. The colours and the typeface (made to keep similar characters
+apart) follow from that. It is a drawing of a hash, not genetic data, and says so.
+
+**Light first.** The page is drawn for the light theme, and starts in it
+whatever the system setting. Dark is there for those who choose it.
 
 **Amber means one thing.** A gate, or something waiting for a person.
 
-**The page does not repeat the CV.** Most visitors arrive from it. A fact stays
-only if a CV cannot show it, or if it helps someone decide or make contact.
-Full skills, the bootcamp and smaller engagements are left to the CV.
+**The page does not repeat the CV.** Most visitors arrive from it. The site
+shows what a CV cannot: how Jaime thinks, and what went wrong. Duties, skills,
+certifications and job history are left to the CV.
 
 **A rejected release is stopped, not rolled back.** The gate sits before
 Deploy, so there is nothing in production to undo.
 
-**A project's decisions appear only with its public source.** They are claims
-about code, so a reader must be able to check them.
+**Only published work is described.** Each story links to the exact file on the
+project's public branch, so a reader can check it.
 
 **Missing content is typed.** A `todo(...)` in `src/content.ts`
 shows as a dashed marker in development and never reaches a build.
