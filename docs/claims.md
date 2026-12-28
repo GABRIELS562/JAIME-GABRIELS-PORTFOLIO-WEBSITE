@@ -16,6 +16,8 @@ from Jaime and cannot be checked from this repository.
 | Built on AWS for clients, using Terraform | Jaime's CV ("AWS client proofs of concept") |
 | Only DevOps engineer on a new eight-service platform, from supplier handover to staging; checksum-verified images brought in through a jump box; services scaled and pods deleted under load with no work lost or duplicated | Jaime's CV ("New platform deployment"). Names no client or product |
 | Certified in Kubernetes (CKA), AWS (Solutions Architect Associate) and Terraform (Associate); Cape Town; open to relocation | Jaime's CV |
+| All certifications and qualifications in that section, with their years | Jaime's CV, sidebar |
+| LinkedIn address | Stated by Jaime, 2026-12-28. The address on the CV was wrong |
 
 The release is a simulation and says so. Its hashes are computed in the
 visitor's browser with SHA-256 (`src/chain/hash.ts`), and each drawing is made

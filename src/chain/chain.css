@@ -6,7 +6,7 @@
 .peaks { display: block; width: 100%; height: var(--peaks); }
 .trace path { fill: none; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .baseline { stroke: var(--line); }
-.recorded { stroke: var(--text); }
+.reached, .recorded { stroke: var(--text); }
 /* The false profile becomes a shadow, so the one that disagrees with it stands out. */
 .trace .recorded[data-doubted] { fill: var(--line); fill-opacity: 0.6; stroke: none; }
 .recomputed { stroke: var(--error-text); }
@@ -17,19 +17,30 @@
 .trace [data-status='waiting'] .stage-name { color: var(--text-muted); }
 .trace [data-status='awaiting'] :is(.stage-name, p) { color: var(--signal-text); }
 
+/* At the end of its column: the decision is recorded in front of it, and nothing gets past. */
 .gate {
   position: absolute;
   z-index: 1;
   top: -6px;
-  left: -14px;
+  right: -14px;
   width: 28px;
   height: calc(var(--peaks) + 12px);
-  transform-origin: top;
+  clip-path: inset(-3px); /* the bar rises out of sight instead of over the text above */
 }
 /* Amber alone is too pale to see on the light surface, so the gate has a dark edge. */
 .trace .gate path { stroke: var(--signal); stroke-width: 6; }
 .trace .gate .edge { stroke: var(--signal-edge); stroke-width: 10; stroke-linecap: square; }
-.gate[data-open] { transform: scaleY(0); }
+.gate[data-open] .bar { transform: translateY(-115px); }
+
+.changed { position: relative; }
+.changed::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: currentColor;
+}
+.finding { display: inline-block; }
 
 .ledger { width: 100%; border-collapse: collapse; }
 .ledger :is(th, td) { height: 2.5rem; padding-right: 1rem; text-align: left; }
@@ -43,7 +54,7 @@
   .trace path { stroke-width: 1.75; }
   .trace .gate path { stroke-width: 5; }
   .trace .gate .edge { stroke-width: 8; }
-  .gate { left: -9px; width: 18px; }
+  .gate { right: -9px; width: 18px; height: calc(var(--peaks) + 6px); } /* clear of the name below */
   .ledger, .ledger tbody { display: block; }
   .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ledger tbody tr { display: grid; grid-template-columns: 1fr auto auto; padding: 0.5rem 0.75rem; }
@@ -57,13 +68,49 @@
   .cell-hash { order: 5; }
 }
 
+/* Time runs left to right, as on the instrument: the line shows how far the
+   release has got, and each record is printed behind it. */
 @media (prefers-reduced-motion: no-preference) {
-  .gate { transition: transform var(--duration-draw) var(--ease-entry); }
-  .recorded, .recomputed {
-    transform-origin: 0 98%;
-    animation: rise var(--duration-draw) var(--ease-entry);
+  .reached {
+    transform-origin: 0 0;
+    animation: advance var(--duration-step) linear backwards;
   }
-  @keyframes rise {
-    from { transform: scaleY(0); }
+  .recorded { animation: print var(--duration-print) linear backwards; }
+  .changed::after {
+    transform-origin: 0 0;
+    animation: advance var(--duration-print) var(--ease-entry);
+  }
+
+  /* An approval is recorded, then the gate lifts, then the line goes on. */
+  .trace li:nth-child(5) .reached { animation-duration: 400ms; }
+  .trace li:nth-child(5) .recorded:not([data-doubted]) { animation-duration: 300ms; }
+  .bar { transition: transform 300ms var(--ease-entry); }
+  .gate[data-open] .bar { transition-delay: 300ms; }
+  .trace li:nth-child(6) .reached { animation-duration: 400ms; animation-delay: 400ms; }
+
+  /* A check passes along the records once, so the mismatch is seen to begin at one. */
+  .recomputed { animation: print var(--duration-check) linear backwards; }
+  .finding { animation: appear var(--duration-check) step-end backwards; }
+  .recorded[data-doubted] { animation: doubt 1ms step-end backwards; }
+  .trace li:nth-child(2) :is(.recomputed, .finding, [data-doubted]) { animation-delay: calc(1 * var(--duration-check)); }
+  .trace li:nth-child(3) :is(.recomputed, .finding, [data-doubted]) { animation-delay: calc(2 * var(--duration-check)); }
+  .trace li:nth-child(4) :is(.recomputed, .finding, [data-doubted]) { animation-delay: calc(3 * var(--duration-check)); }
+  .trace li:nth-child(5) :is(.recomputed, .finding, [data-doubted]) { animation-delay: calc(4 * var(--duration-check)); }
+  .trace li:nth-child(6) :is(.recomputed, .finding, [data-doubted]) { animation-delay: calc(5 * var(--duration-check)); }
+  .trace li:nth-child(7) :is(.recomputed, .finding, [data-doubted]) { animation-delay: calc(6 * var(--duration-check)); }
+
+  @keyframes advance {
+    from { transform: scaleX(0); }
+  }
+  @keyframes print {
+    from { clip-path: inset(-4px 100% -4px -4px); }
+    to { clip-path: inset(-4px); }
+  }
+  /* These two switch at once: text is never half visible, and ink becomes shadow on its turn. */
+  @keyframes appear {
+    from { opacity: 0; }
+  }
+  @keyframes doubt {
+    from { fill: none; stroke: var(--text); }
   }
 }

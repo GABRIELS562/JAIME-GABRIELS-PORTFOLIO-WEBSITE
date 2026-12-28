@@ -7,7 +7,7 @@ describe('content', () => {
     const claims = readFileSync('docs/claims.md', 'utf8')
     const { items, repo } = content.lessons
     for (const { source } of items) {
-      expect(source.startsWith(`${repo.value}/blob/main/`)).toBe(true)
+      expect(source.startsWith(`${repo}/blob/main/`)).toBe(true)
       expect(claims).toContain(source.split('/blob/main/')[1])
     }
   })

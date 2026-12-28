@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { watch } from './watch'
@@ -24,7 +23,7 @@ test.describe('first screen', () => {
       hero.getByText('DevOps Engineer', { exact: true }),
       hero.getByText(/^I build and run the pipelines/),
       hero.getByText('Open to relocation'),
-      hero.getByRole('link', { name: 'Email me' }),
+      hero.getByRole('link', { name: 'Request CV' }),
     ]) {
       await expect(item).toBeInViewport({ ratio: 1 })
     }
@@ -101,6 +100,27 @@ test.describe('chain of custody', () => {
     await expect(page.getByRole('listitem').filter({ hasText: 'Deploy' })).toContainText('waiting')
   })
 
+  test('with motion, the page passes axe while the check runs, and the end is the same', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Approve release' }).click()
+    await page.getByRole('button', { name: 'Change a record' }).click()
+    await page.getByRole('button', { name: 'Check records' }).click()
+    await expect(page.getByText('Checking each record.')).toBeVisible()
+    // Hold the check half-way, so a slow machine tests the same picture.
+    await page.locator('.recomputed').first().waitFor({ state: 'attached' })
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        animation.pause()
+        animation.currentTime = 700
+      }
+    })
+    expect((await new AxeBuilder({ page }).include('.chain').analyze()).violations).toEqual([])
+    await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()))
+    await expect(page.getByText('no match')).toHaveCount(4)
+    await expect(page.getByText('Caught. Nothing matches from Scan onwards.')).toBeVisible()
+    for (const finding of await page.locator('.finding').all()) await expect(finding).toHaveCSS('opacity', '1')
+  })
+
   test('a double click never answers the next question', async ({ page }) => {
     await openAtGate(page)
     await page.getByRole('button', { name: 'Reject' }).dblclick()
@@ -170,6 +190,14 @@ test('every link on the page leads somewhere', async ({ page, request }) => {
   }
 })
 
+test('other sites open in a new tab, and this one stays open', async ({ page }) => {
+  await page.goto('/')
+  const links = await page.locator('a[href^=http]').evaluateAll((all) => all.map((link) => [link.getAttribute('target'), link.getAttribute('rel')]))
+  expect(links.length).toBeGreaterThan(5)
+  for (const link of links) expect(link).toEqual(['_blank', 'noopener noreferrer'])
+  await expect(page.locator('a[target=_blank]:not([href^=http])')).toHaveCount(0)
+})
+
 test('scrolling reveals every section', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[data-reveal=pending]').first()).toBeAttached()
@@ -178,18 +206,6 @@ test('scrolling reveals every section', async ({ page }) => {
     await element.evaluate((node) => node.scrollIntoView({ block: 'center' }))
     await expect(element).toHaveAttribute('data-reveal', 'shown')
   }
-})
-
-test('no todo text reaches the built files', () => {
-  const source = readFileSync('src/content.ts', 'utf8')
-  const unfinished = [...source.matchAll(/\btodo\(\s*'([^']+)'/g)].map(([, text = '']) => text)
-  expect(unfinished.length).toBe((source.match(/: todo\(/g) ?? []).length)
-
-  const built = readdirSync('dist', { recursive: true, encoding: 'utf8' })
-    .filter((file) => /\.(html|js)$/.test(file))
-    .map((file) => readFileSync(`dist/${file}`, 'utf8'))
-    .join('\n')
-  expect(unfinished.filter((text) => built.includes(text))).toEqual([])
 })
 
 test('the 404 page is finished and has no errors', async ({ page, baseURL }) => {

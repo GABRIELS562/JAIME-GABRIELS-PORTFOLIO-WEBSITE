@@ -1,4 +1,5 @@
 import { build } from '../build'
+import { NEW_TAB, NewTabNote } from '../components/NewTab'
 import { content } from '../content'
 
 const LINK = 'underline underline-offset-4 hover:decoration-2'
@@ -14,12 +15,12 @@ export function Footer() {
           {build.isRelease && <p>{`${footer.lead} ${footer.steps.map(({ label }) => label).join(' → ')}`}</p>}
           <p>
             {build.isRelease ? (
-              <a href={`${site.source}/commit/${build.sha}`} className={LINK}>{sha}</a>
+              <a href={`${site.source}/commit/${build.sha}`} {...NEW_TAB} className={LINK}>{sha}<NewTabNote /></a>
             ) : (
               `${sha} (${footer.localBuild})`
             )}{' '}
             · <time dateTime={build.date}>{build.date.slice(0, 10)}</time> ·{' '}
-            <a href={site.source} className={LINK}>{footer.source}</a>
+            <a href={site.source} {...NEW_TAB} className={LINK}>{footer.source}<NewTabNote /></a>
           </p>
         </div>
       </div>

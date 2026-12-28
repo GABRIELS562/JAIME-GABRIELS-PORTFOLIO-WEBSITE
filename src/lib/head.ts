@@ -13,7 +13,6 @@ const meta = (key: 'name' | 'property', name: string, value: string): string =>
   `<meta ${key}="${name}" content="${escapeHtml(value)}" />`
 
 function personJsonLd({ person, site }: Content): string {
-  const profiles = [person.github, person.linkedin].flatMap((link) => (link.status === 'ready' ? [link.value] : []))
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -23,7 +22,7 @@ function personJsonLd({ person, site }: Content): string {
     email: `mailto:${person.email}`,
     address: { '@type': 'PostalAddress', addressLocality: 'Cape Town', addressCountry: 'ZA' },
     knowsAbout: person.skills,
-    sameAs: profiles,
+    sameAs: [person.github, person.linkedin],
   }
   // Escaping "<" keeps any text from closing the script element.
   return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`

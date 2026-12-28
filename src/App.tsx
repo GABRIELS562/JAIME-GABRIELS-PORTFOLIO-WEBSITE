@@ -5,6 +5,7 @@ import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
 import { Lessons } from './sections/Lessons'
+import { Qualifications } from './sections/Qualifications'
 import { Story } from './sections/Story'
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
         <Hero />
         <Story />
         <Lessons />
+        <Qualifications />
         <Contact />
       </main>
       <Footer />

@@ -76,7 +76,7 @@ test('after a release, one step leads to the next: falsify, check, caught, again
 
   expect(await screen.findAllByText('no match')).toHaveLength(4)
   expect(screen.getAllByText('match')).toHaveLength(3)
-  expect(screen.getByText('Caught. Nothing matches from Scan onwards.')).toBeTruthy()
+  expect(await screen.findByText('Caught. Nothing matches from Scan onwards.')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Check records' })).toBeNull()
 
   await user.click(await screen.findByRole('button', { name: 'Run again' }))

@@ -1,27 +1,20 @@
 import type { ReactNode } from 'react'
-import type { MaybeSupplied } from '../content'
+import { NEW_TAB, NewTabNote } from './NewTab'
 import { BUTTON_BASE, BUTTON_VARIANTS, type ButtonVariant } from './buttonStyles'
 
 type ButtonLinkProps = {
-  target: MaybeSupplied
+  href: string
   variant?: ButtonVariant
-  download?: boolean
   children: ReactNode
 }
 
-/** A link styled as a button. Missing targets show a marker in dev and nothing in production. */
-export function ButtonLink({ target, variant = 'secondary', download = false, children }: ButtonLinkProps) {
-  if (target.status === 'todo') {
-    if (!import.meta.env.DEV) return null
-    return (
-      <span className={`${BUTTON_BASE} border-dashed border-current px-4 opacity-70`} title={`TODO: ${target.need}`}>
-        {children}
-      </span>
-    )
-  }
+/** A link styled as a button. */
+export function ButtonLink({ href, variant = 'secondary', children }: ButtonLinkProps) {
+  const isExternal = href.startsWith('https://')
   return (
-    <a href={target.value} download={download} className={`${BUTTON_BASE} ${BUTTON_VARIANTS[variant]}`}>
+    <a href={href} {...(isExternal && NEW_TAB)} className={`${BUTTON_BASE} ${BUTTON_VARIANTS[variant]}`}>
       {children}
+      {isExternal && <NewTabNote />}
     </a>
   )
 }

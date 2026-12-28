@@ -54,16 +54,16 @@ function edgePath(from: Box, to: Box, layout: Layout): string {
     : `M${from.x + from.width} ${y}H${to.x + to.width / 2}V${to.y - EDGE_GAP}`
 }
 
-/** The hero's barrier, across the line that leads into a gate. */
+/** The demo's barrier, across the line that leaves a gate. */
 function barrierPath({ x, y, width, height }: Box, layout: Layout): string {
   const { gapX, gapY } = SIZES[layout]
   if (layout === 'wide') {
     const top = y + height / 2 - GATE_REACH
-    const left = x - gapX / 2 - GATE_CAP
+    const left = x + width + gapX / 2 - GATE_CAP
     return `M${left + GATE_CAP} ${top}v${2 * GATE_REACH}M${left} ${top}h${2 * GATE_CAP}M${left} ${top + 2 * GATE_REACH}h${2 * GATE_CAP}`
   }
   const left = x + width / 2 - GATE_REACH
-  const top = y - gapY / 2 - GATE_CAP
+  const top = y + height + gapY / 2 - GATE_CAP
   return `M${left} ${top + GATE_CAP}h${2 * GATE_REACH}M${left} ${top}v${2 * GATE_CAP}M${left + 2 * GATE_REACH} ${top}v${2 * GATE_CAP}`
 }
 

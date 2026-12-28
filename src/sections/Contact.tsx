@@ -13,9 +13,9 @@ export function Contact() {
           </a>
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink target={person.cv} variant="inverse" download>{actions.cv}</ButtonLink>
-          <ButtonLink target={person.linkedin} variant="inverse">{actions.linkedin}</ButtonLink>
-          <ButtonLink target={person.github} variant="inverse">{actions.github}</ButtonLink>
+          <ButtonLink href={person.cvRequest} variant="inverse">{actions.cv}</ButtonLink>
+          <ButtonLink href={person.linkedin} variant="inverse">{actions.linkedin}</ButtonLink>
+          <ButtonLink href={person.github} variant="inverse">{actions.github}</ButtonLink>
         </div>
       </div>
     </section>

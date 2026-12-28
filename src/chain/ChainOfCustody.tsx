@@ -29,7 +29,7 @@ export function ChainOfCustody() {
   const panel = useRef<HTMLDivElement>(null)
   const status = useRef<HTMLParagraphElement>(null)
   const release = useRelease(panel)
-  const { state, records, checks, canInspect, canCheck, isTampered } = release
+  const { state, records, checks, canInspect, canCheck, isChecking, isTampered } = release
   const { buttons, heading, note, messages, noScript } = content.chain
   const [isRecordOpen, setIsRecordOpen] = useState(false)
   const isAwaiting = state.phase === 'awaiting'
@@ -60,7 +60,8 @@ export function ChainOfCustody() {
     setIsRecordOpen(false)
     focusStatus()
   }
-  const message = checks ? describeMismatch(checks, records) : isTampered ? messages.falsified : describeRun(state)
+  const hasOutcome = checks !== null && !isChecking
+  const message = isChecking ? messages.checking : checks ? describeMismatch(checks, records) : isTampered ? messages.falsified : describeRun(state)
 
   return (
     <div ref={panel} role="group" aria-labelledby="chain-heading" className="chain">
@@ -86,7 +87,7 @@ export function ChainOfCustody() {
           )}
           {canFalsify && <Button variant="primary" onClick={falsify}>{buttons.falsify}</Button>}
           {canCheck && !checks && <Button variant="primary" onClick={check}>{buttons.check}</Button>}
-          {(checks || state.phase === 'stopped') && <Button variant="primary" onClick={runAgain}>{buttons.again}</Button>}
+          {(hasOutcome || state.phase === 'stopped') && <Button variant="primary" onClick={runAgain}>{buttons.again}</Button>}
           {isFinished && (
             <Button variant="quiet" expands={{ id: RECORD_ID, isOpen: isRecordOpen }} onClick={() => setIsRecordOpen((open) => !open)}>
               {isRecordOpen ? buttons.hideRecord : buttons.showRecord}

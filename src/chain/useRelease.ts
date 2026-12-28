@@ -2,12 +2,16 @@ import { useCallback, useEffect, useReducer, useState, type RefObject } from 're
 import { seal, tamper, verify, type Check, type SealedEntry } from './hash'
 import { initialState, isOver, transition } from './machine'
 
-const STEP_MS = 800 // four stages, so about three seconds to the gate
+export const STEP_MS = 800 // four stages, so about three seconds to the gate
+/** How long the check takes to pass one record. */
+export const CHECK_MS = 200
 const LONG_WAIT_MS = 10_000
 const VISIBLE_RATIO = 0.25
 
 /** The record a visitor can change, and what it is changed to. */
 export const TAMPERED = { index: 3, result: 'skipped' } as const
+
+const prefersStillness = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const now = (): string => new Date().toISOString()
 
@@ -41,6 +45,7 @@ export function useRelease(ref: RefObject<Element | null>) {
   const [records, setRecords] = useState<readonly SealedEntry[]>([])
   const [isTampered, setIsTampered] = useState(false)
   const [checks, setChecks] = useState<readonly Check[] | null>(null)
+  const [announced, setAnnounced] = useState<readonly Check[] | null>(null)
   const isWatched = useIsWatched(ref)
   const { phase, entries } = state
 
@@ -50,8 +55,7 @@ export function useRelease(ref: RefObject<Element | null>) {
       const timer = setTimeout(() => dispatch({ type: 'waitedLong' }), LONG_WAIT_MS)
       return () => clearTimeout(timer)
     }
-    const isInstant = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const delay = isInstant || phase === 'idle' ? 0 : STEP_MS
+    const delay = prefersStillness() || phase === 'idle' ? 0 : STEP_MS
     const timer = setTimeout(
       () => dispatch(phase === 'idle' ? { type: 'start' } : { type: 'stepCompleted', time: now() }),
       delay,
@@ -71,11 +75,19 @@ export function useRelease(ref: RefObject<Element | null>) {
     }
   }, [entries, isTampered])
 
+  // The outcome is put into words only once the drawing has shown it.
+  useEffect(() => {
+    if (!checks) return
+    const timer = setTimeout(() => setAnnounced(checks), prefersStillness() ? 0 : checks.length * CHECK_MS)
+    return () => clearTimeout(timer)
+  }, [checks])
+
   return {
     state,
     records,
     checks,
     isTampered,
+    isChecking: checks !== null && announced !== checks,
     /** The changed record is in place; before that, a check would read the old ones. */
     canCheck: isTampered && records[TAMPERED.index]?.result === TAMPERED.result,
     canInspect: isOver(phase) && records.length === entries.length,

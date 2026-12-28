@@ -1,6 +1,7 @@
 import { Alarms } from '../components/Alarms'
 import { ButtonLink } from '../components/ButtonLink'
 import { Diagram } from '../components/Diagram'
+import { NEW_TAB, NewTabNote } from '../components/NewTab'
 import { content } from '../content'
 
 type Lesson = (typeof content.lessons.items)[number]
@@ -15,9 +16,10 @@ function LessonText({ lesson: { id, title, paragraphs, source } }: { lesson: Les
         ))}
       </div>
       <p className="mt-3">
-        <a href={source} className="link inline-flex min-h-11 items-center">
+        <a href={source} {...NEW_TAB} className="link inline-flex min-h-11 items-center">
           {content.lessons.evidence}
           <span className="sr-only">: {title}</span>
+          <NewTabNote />
         </a>
       </p>
     </div>
@@ -35,7 +37,7 @@ export function Lessons() {
 
         <div className="mt-10 mb-6 flex flex-wrap items-center justify-between gap-4 md:mt-14">
           <h3 className="text-title font-extrabold">{diagramHeading}</h3>
-          <ButtonLink target={repo}>{source}</ButtonLink>
+          <ButtonLink href={repo}>{source}</ButtonLink>
         </div>
         <Diagram data={diagram} name="drift" />
 

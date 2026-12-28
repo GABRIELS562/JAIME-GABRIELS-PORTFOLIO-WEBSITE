@@ -1,15 +1,5 @@
-/**
- * All copy on the site. This is the only file to edit for text.
- * Anything not supplied yet is a `todo(...)`: absent from a build, shown as a
- * dashed marker in `npm run dev`, and never filled with a guess.
- */
-export type Supplied = { readonly status: 'ready'; readonly value: string }
-export type Todo = { readonly status: 'todo'; readonly need: string }
-export type MaybeSupplied = Supplied | Todo
-
-const ready = (value: string): Supplied => ({ status: 'ready', value })
-const todo = (need: string): Todo => ({ status: 'todo', need })
-
+/** All copy on the site. This is the only file to edit for text. */
+const EMAIL = 'jgabriels26@gmail.com'
 const DRIFT_REPO = 'https://github.com/GABRIELS562/calibration-drift-detection'
 
 export const content = {
@@ -20,10 +10,11 @@ export const content = {
   person: {
     name: 'Jaime Gabriels',
     title: 'DevOps Engineer',
-    email: 'jgabriels26@gmail.com',
-    github: ready('https://github.com/GABRIELS562'),
-    linkedin: ready('https://www.linkedin.com/in/jaimegabriels'),
-    cv: todo('CV PDF without a phone number, in public/cv/'),
+    email: EMAIL,
+    /** The CV has a phone number on it, so it is sent on request and never published. */
+    cvRequest: `mailto:${EMAIL}?subject=CV%20request%3A%20Jaime%20Gabriels`,
+    github: 'https://github.com/GABRIELS562',
+    linkedin: 'https://www.linkedin.com/in/jaime-gabriels-643132386/',
     /** For search engines only. The page leaves the full list to the CV. */
     skills: [
       'DevOps',
@@ -46,20 +37,21 @@ export const content = {
     links: [
       { label: 'How I got here', href: '#story' },
       { label: 'What went wrong', href: '#lessons' },
+      { label: 'Qualifications', href: '#qualifications' },
       { label: 'Contact', href: '#contact' },
     ],
-    cv: 'CV',
     email: 'Email',
     menu: 'Menu',
     close: 'Close',
     skip: 'Skip to content',
+    newTab: '(opens in a new tab)',
   },
   hero: {
     story:
       'I build and run the pipelines that take code into production. Until 2024 I was a forensic DNA analyst and gave expert evidence in court.',
     facts: ['Certified in Kubernetes (CKA), AWS and Terraform', 'Cape Town', 'Open to relocation'],
   },
-  actions: { email: 'Email me', cv: 'Download CV', linkedin: 'LinkedIn', github: 'GitHub' },
+  actions: { cv: 'Request CV', linkedin: 'LinkedIn', github: 'GitHub' },
   chain: {
     heading: 'This release goes nowhere until you approve it.',
     note: 'The release is simulated. The peaks are each record’s fingerprint: a real SHA-256 hash that includes the one before it.',
@@ -93,6 +85,7 @@ export const content = {
       stopping: 'Rejected. Stopping the release.',
       stopped: 'Stopped. Production is unchanged.',
       falsified: 'The Scan record now says “skipped”. Will anyone notice?',
+      checking: 'Checking each record.',
       caught: { before: 'Caught. Nothing matches from', after: 'onwards.' },
     },
     buttons: {
@@ -166,7 +159,7 @@ export const content = {
     },
     diagramHeading: 'How it works',
     source: 'Code on GitHub',
-    repo: ready(DRIFT_REPO),
+    repo: DRIFT_REPO,
     diagram: {
       summary:
         'A new batch is checked for drift. A rejected batch produces a candidate model, which waits at an approval gate. Only an approved model reaches production. The check, the candidate and the decision are each written to a hash-chained audit trail.',
@@ -186,6 +179,31 @@ export const content = {
         ['check', 'audit'],
         ['candidate', 'audit'],
         ['gate', 'audit'],
+      ],
+    },
+  },
+  qualifications: {
+    heading: 'Certifications and qualifications',
+    certifications: {
+      heading: 'Certifications',
+      items: [
+        { name: 'Certified Kubernetes Administrator (CKA)' },
+        { name: 'AWS Solutions Architect Associate' },
+        { name: 'HashiCorp Terraform Associate' },
+        { name: 'AWS AI Practitioner' },
+        { name: 'AWS AI Business Strategist' },
+        { name: 'AWS Cloud Practitioner' },
+        { name: 'Microsoft Azure Fundamentals' },
+        { name: 'PCAP Python Associate' },
+        { name: 'AWS Solutions Architect Professional', detail: 'In progress, March 2027' },
+      ],
+    },
+    education: {
+      heading: 'Qualifications',
+      items: [
+        { name: 'Master of Business Leadership', detail: 'UNISA SBL, 2017' },
+        { name: 'B.Sc. Biotechnology', detail: 'University of the Western Cape, 2007' },
+        { name: 'Software Development Bootcamp', detail: 'Codespace Academy, 2024' },
       ],
     },
   },

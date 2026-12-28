@@ -16,17 +16,6 @@ const build = {
   isRelease: process.env.DEPLOY_BUILD === 'true',
 }
 
-/** Hiding a todo on the page is not enough: this keeps its text out of the JavaScript too. */
-const dropUnfinishedText: Plugin = {
-  name: 'drop-unfinished-text',
-  apply: 'build',
-  enforce: 'pre',
-  transform(code, id) {
-    if (!id.endsWith('/src/content.ts')) return null
-    return { code: code.replace(/\b(todo)\(\s*'(?:[^'\\]|\\.)*'/g, "$1(''"), map: null }
-  },
-}
-
 const siteFiles: Plugin = {
   name: 'site-files',
   transformIndexHtml: (html, { path }) =>
@@ -40,7 +29,7 @@ const siteFiles: Plugin = {
 }
 
 export default defineConfig({
-  plugins: [dropUnfinishedText, react(), tailwindcss(), siteFiles],
+  plugins: [react(), tailwindcss(), siteFiles],
   define: { __BUILD__: JSON.stringify(build) },
   build: {
     // Fonts must stay files: an inlined data: font would need a looser CSP.

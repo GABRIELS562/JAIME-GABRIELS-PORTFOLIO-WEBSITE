@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { CHECK_MS, STEP_MS } from '../chain/useRelease'
 
 const AA_TEXT = 4.5
 const TEXT_TOKENS = ['text', 'text-muted', 'accent-text', 'signal-text', 'ok-text', 'error-text']
@@ -43,4 +44,9 @@ describe.each([
   test('the text on the amber approval button is readable', () => {
     expect(contrast(colour('on-signal'), colour('signal'))).toBeGreaterThanOrEqual(AA_TEXT)
   })
+})
+
+test('the drawing and the code keep the same time', () => {
+  expect(css).toContain(`--duration-step: ${STEP_MS}ms;`)
+  expect(css).toContain(`--duration-check: ${CHECK_MS}ms;`)
 })

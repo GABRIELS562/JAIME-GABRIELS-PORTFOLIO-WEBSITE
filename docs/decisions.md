@@ -12,8 +12,8 @@ approval and proves Deploy is not among them.
 "approved by visitor", before Deploy and Monitor. A record written after the
 fact would be the thing this animation argues against.
 
-**No animation library.** Every movement is a CSS transition of transform or
-opacity. Motion would have added about 30 KB gzipped for the same result.
+**No animation library.** Every movement is CSS: transform, opacity or
+clip-path. Motion would have added about 30 KB gzipped for the same result.
 
 **No code splitting.** All sections below the fold add about 10 KB gzipped.
 Splitting them would cost more requests than it saves.
@@ -46,8 +46,9 @@ Deploy, so there is nothing in production to undo.
 **Only published work is described.** Each story links to the exact file on the
 project's public branch, so a reader can check it.
 
-**Missing content is typed.** A `todo(...)` in `src/content.ts`
-shows as a dashed marker in development and never reaches a build.
+**The CV is requested, not downloaded.** It carries a phone number, and this
+repository and site are public. The button opens an email with the subject
+filled in.
 
 **No preview deploys.** A Cloudflare token that can upload a preview can also
 deploy to production, and any branch could use it. That would be a way around
