@@ -1,0 +1,22 @@
+import { Nav } from './components/Nav'
+import { content } from './content'
+import { Hero } from './sections/Hero'
+import { Proof } from './sections/Proof'
+
+export function App() {
+  return (
+    <>
+      <a
+        href="#main"
+        className="absolute top-0 left-4 z-20 -translate-y-[200%] rounded-ui bg-text px-4 py-3 text-bg focus:translate-y-2"
+      >
+        {content.nav.skip}
+      </a>
+      <Nav />
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Hero />
+        <Proof />
+      </main>
+    </>
+  )
+}
