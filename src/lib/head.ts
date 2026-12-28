@@ -12,7 +12,7 @@ const escapeHtml = (text: string): string =>
 const meta = (key: 'name' | 'property', name: string, value: string): string =>
   `<meta ${key}="${name}" content="${escapeHtml(value)}" />`
 
-function personJsonLd({ person, site, skills, credentials }: Content): string {
+function personJsonLd({ person, site, work, background }: Content): string {
   const profiles = [person.github, person.linkedin].flatMap((link) => (link.status === 'ready' ? [link.value] : []))
   const data = {
     '@context': 'https://schema.org',
@@ -22,8 +22,8 @@ function personJsonLd({ person, site, skills, credentials }: Content): string {
     url: `${site.url}/`,
     email: `mailto:${person.email}`,
     address: { '@type': 'PostalAddress', addressLocality: 'Cape Town', addressCountry: 'ZA' },
-    alumniOf: credentials.education.map(({ place }) => ({ '@type': 'EducationalOrganization', name: place })),
-    knowsAbout: skills.groups.map(({ name }) => name),
+    alumniOf: background.education.map(({ place }) => ({ '@type': 'EducationalOrganization', name: place })),
+    knowsAbout: work.keywords,
     sameAs: profiles,
   }
   // Escaping "<" keeps any text from closing the script element.
@@ -38,7 +38,8 @@ export function renderHead(content: Content): string {
     `<title>${escapeHtml(title)}</title>`,
     meta('name', 'description', hero.story),
     `<link rel="canonical" href="${escapeHtml(site.url)}/" />`,
-    meta('name', 'theme-color', '#0f172a'),
+    '<meta name="theme-color" data-for="dark" media="(prefers-color-scheme: dark)" content="#0f172a" />',
+    '<meta name="theme-color" data-for="light" media="(prefers-color-scheme: light)" content="#f1f5f9" />',
     meta('property', 'og:type', 'profile'),
     meta('property', 'og:url', `${site.url}/`),
     meta('property', 'og:title', title),

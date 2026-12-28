@@ -10,4 +10,8 @@
   var isStored = stored === 'light' || stored === 'dark'
   var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches
   document.documentElement.dataset.theme = isStored ? stored : prefersLight ? 'light' : 'dark'
+  if (!isStored) return
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+    meta.media = meta.dataset.for === stored ? 'all' : 'not all'
+  })
 })()

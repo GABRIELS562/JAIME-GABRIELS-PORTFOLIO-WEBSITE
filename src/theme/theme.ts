@@ -7,6 +7,10 @@ export const getTheme = (): Theme =>
 
 export function setTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme
+  // The browser's own bars follow the choice too, not only the system setting.
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.media = meta.dataset.for === theme ? 'all' : 'not all'
+  }
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {
