@@ -2,12 +2,12 @@ import { useCallback, useEffect, useReducer, useState, type RefObject } from 're
 import { seal, tamper, verify, type Check, type SealedEntry } from './hash'
 import { initialState, isOver, transition } from './machine'
 
-const STEP_MS = 1500 // four stages, so about six seconds to the gate
+const STEP_MS = 800 // four stages, so about three seconds to the gate
 const LONG_WAIT_MS = 10_000
 const VISIBLE_RATIO = 0.25
 
-/** The record the "tamper" control changes, and what it is changed to. */
-const TAMPERED = { index: 3, result: 'skipped' } as const
+/** The record a visitor can change, and what it is changed to. */
+export const TAMPERED = { index: 3, result: 'skipped' } as const
 
 const now = (): string => new Date().toISOString()
 
@@ -76,6 +76,8 @@ export function useRelease(ref: RefObject<Element | null>) {
     records,
     checks,
     isTampered,
+    /** The changed record is in place; before that, a check would read the old ones. */
+    canCheck: isTampered && records[TAMPERED.index]?.result === TAMPERED.result,
     canInspect: isOver(phase) && records.length === entries.length,
     approve: useCallback(() => dispatch({ type: 'approve', time: now() }), []),
     reject: useCallback(() => dispatch({ type: 'reject', time: now() }), []),

@@ -14,10 +14,12 @@
   --on-signal: #14201b;
   --ok-text: #0b6146;
   --error-text: #a81c2b;
+  --band: #14201b;
+  --on-band: #f8faf8;
 
   --page: 72rem;
   --gutter: clamp(1.25rem, 5vw, 3rem);
-  --section: clamp(4rem, 9vw, 8rem);
+  --section: clamp(3.5rem, 6vw, 5.5rem);
 
   --size-name: clamp(2.625rem, 1.9rem + 2.8vw, 4.25rem);
   --size-title: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
@@ -44,4 +46,6 @@
   --on-signal: #14201b;
   --ok-text: #7fd1ae;
   --error-text: #ff9a9a;
+  --band: #0b120f;
+  --on-band: #eaf0ec;
 }

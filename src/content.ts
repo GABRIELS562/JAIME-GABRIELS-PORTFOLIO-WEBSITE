@@ -44,7 +44,7 @@ export const content = {
   },
   nav: {
     links: [
-      { label: 'Why approval', href: '#why' },
+      { label: 'How I got here', href: '#story' },
       { label: 'What went wrong', href: '#lessons' },
       { label: 'Contact', href: '#contact' },
     ],
@@ -56,13 +56,13 @@ export const content = {
   },
   hero: {
     story:
-      'I run CI/CD, releases and environments for 40 production microservices. Before software, I spent 16 years as a forensic DNA analyst, giving expert evidence in court.',
-    facts: ['Kubernetes certified (CKA)', 'Cape Town', 'Open to relocation'],
+      'I build and run the pipelines that take code into production. Until 2024 I was a forensic DNA analyst and gave expert evidence in court.',
+    facts: ['Certified in Kubernetes (CKA), AWS and Terraform', 'Cape Town', 'Open to relocation'],
   },
   actions: { email: 'Email me', cv: 'Download CV', linkedin: 'LinkedIn', github: 'GitHub' },
   chain: {
     heading: 'This release goes nowhere until you approve it.',
-    note: 'The release is simulated. The peaks are drawn from real SHA-256 hashes.',
+    note: 'The release is simulated. The peaks are each record’s fingerprint: a real SHA-256 hash that includes the one before it.',
     pipelineLabel: 'Release pipeline',
     ledgerLabel: 'Release record',
     noScript: 'This demonstration needs JavaScript. The rest of the page does not.',
@@ -89,57 +89,51 @@ export const content = {
       running: 'in progress',
       awaiting: 'Waiting for your decision.',
       waitedLong: 'Still waiting. It never approves itself.',
-      released: 'Released. Your approval is on record.',
+      released: 'Released, and on record. Now try to falsify it.',
       stopping: 'Rejected. Stopping the release.',
       stopped: 'Stopped. Production is unchanged.',
-      tampered: 'The Scan record now says “skipped”. Verify it.',
-      intact: 'Every record matches.',
-      broken: { before: 'No match from record', after: 'onwards.' },
+      falsified: 'The Scan record now says “skipped”. Will anyone notice?',
+      caught: { before: 'Caught. Nothing matches from', after: 'onwards.' },
     },
     buttons: {
       approve: 'Approve release',
       reject: 'Reject',
-      tamper: 'Tamper with it',
-      verify: 'Verify it',
+      falsify: 'Change a record',
+      check: 'Check the records',
       again: 'Run again',
       showRecord: 'See the record',
       hideRecord: 'Hide the record',
     },
   },
-  why: {
-    heading: 'Why I care about approval',
+  story: {
+    heading: 'How I got here',
     paragraphs: [
-      'For 16 years I analysed DNA and gave expert evidence in court. A result only counted if I could show every hand the sample had passed through.',
-      'Then I moved into software, and the questions stayed the same. What changed? Who approved it? When? If nobody can answer, the release should not have gone out.',
-    ],
-    /** Months set the length of each part of the line. `to: null` means today. */
-    career: [
-      { dates: '2008 to 2024', from: '2008-06', to: '2024-03', text: 'Forensic DNA analyst, SAPS Forensic Science Laboratory' },
-      { dates: '2024 to 2025', from: '2024-04', to: '2025-12', text: 'Built and ran a laboratory information system, LabDNA Scientific' },
-      { dates: '2025 to today', from: '2025-12', to: null, text: 'DevOps engineer, IT consultancy' },
+      'I was a DNA analyst at the SAPS Forensic Science Laboratory for almost 16 years. Every sample had a record of who had handled it, and I had to be able to account for that record in court.',
+      'In 2024 I moved into software and built a laboratory information system at LabDNA Scientific. It had to keep the same kind of record.',
+      'I have been a DevOps engineer at an IT consultancy since December 2025. On OpenShift, I replaced manual deployments with GitLab pipelines that wait for approval and can roll back automatically.',
     ],
   },
   lessons: {
     heading: 'What went wrong, and what I changed',
     intro:
-      'I built a system that replays years of real gas sensor readings and watches for drift. When the sensors drift, it prepares a new model, but the pipeline cannot put that model into use. That takes a person, with their name and reason on record. These are the parts that did not go to plan.',
-    evidence: 'Read the record',
+      'I built a system that checks gas sensors for drift, which is when readings shift as a sensor ages. It replays 36 months of public sensor data. When it finds drift it trains a new model, but the training job cannot put that model into use. Someone has to approve it and give a reason. In this project, that is me.',
+    evidence: 'See it on GitHub',
     items: [
       {
         id: 'alarm',
-        title: 'My alarm went off every single time',
+        title: 'The drift alarm went off on every batch',
         paragraphs: [
-          'The textbook test for drift flagged every batch of readings, from the first one on. An alarm that never stops is an alarm nobody reads.',
-          'So I went back to the rules laboratories use to judge their own instruments. Three batches passed, the fourth gave an early warning, and after that the alarm named the exact sensors to check.',
+          'My first check used the standard statistical tests. They raised the alarm on all nine batches, so they could not tell me which ones needed attention.',
+          'I replaced them with the Westgard rules, which laboratories use to check their own instruments. The first three batches passed and the fourth gave a warning. The other five raised the alarm and named the sensors to check.',
         ],
         source: `${DRIFT_REPO}/blob/main/docs/adr/0003-drift-thresholds.md`,
       },
       {
-        id: 'control',
-        title: 'I documented a control that did not exist',
+        id: 'approval',
+        title: 'I documented an approval step that was not switched on',
         paragraphs: [
-          'I wrote that no model could reach production without a named reviewer. The workflow was there. The GitHub setting that enforces it was not. For three days, my own document was wrong.',
-          'I turned the setting on and left the mistake in the record. You cannot see that setting by reading the code, so the record now says how to check it.',
+          'I wrote that no model could reach production until a named reviewer approved it. The workflow existed, but I had not switched on the GitHub setting that makes it wait. The document was wrong for three days.',
+          'I switched it on and noted the mistake in the same document. The setting is not visible in the code, so I added the command that checks it.',
         ],
         source: `${DRIFT_REPO}/blob/main/docs/adr/0004-gated-promotion.md`,
       },
@@ -147,8 +141,8 @@ export const content = {
         id: 'memory',
         title: 'Nothing said it was memory',
         paragraphs: [
-          'On the real cluster, health checks timed out and the service kept dropping in and out. None of the symptoms pointed at the cause.',
-          'The model registry was hitting its 1 GiB limit and being killed. The tests had passed. Real infrastructure found five faults that they did not, and I wrote down all five.',
+          'On my home Kubernetes cluster, health checks timed out and the service kept dropping out. The cause was the model registry, which stores each version of the model. It was going over its 1 GiB memory limit and being shut down.',
+          'It was one of five faults that only appeared on the cluster. All five are fixed and written up.',
         ],
         source: `${DRIFT_REPO}/blob/main/docs/deployment.md`,
       },
@@ -156,15 +150,15 @@ export const content = {
     /** Batches 2 to 10, from docs/drift-summary.md and docs/westgard-summary.md in the project. */
     alarms: {
       summary:
-        'Nine batches of readings, judged two ways. The textbook rule raised the alarm on all nine. The laboratory rule passed three, warned on one, and raised the alarm on five.',
+        'Nine batches of readings, judged two ways. The standard tests raised the alarm on all nine. The Westgard rules passed three, warned on one, and raised the alarm on five.',
       rules: [
-        { label: 'Textbook rule', verdicts: ['alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm'] },
-        { label: 'Laboratory rule', verdicts: ['pass', 'pass', 'pass', 'warning', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm'] },
+        { label: 'Standard tests', verdicts: ['alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm'] },
+        { label: 'Westgard rules', verdicts: ['pass', 'pass', 'pass', 'warning', 'alarm', 'alarm', 'alarm', 'alarm', 'alarm'] },
       ],
       key: { pass: 'pass', warning: 'warning', alarm: 'alarm' },
     },
     diagramHeading: 'How it works',
-    source: 'Read the source',
+    source: 'Code on GitHub',
     repo: ready(DRIFT_REPO),
     diagram: {
       summary:
@@ -172,9 +166,9 @@ export const content = {
       nodes: [
         { id: 'batch', label: 'New batch', note: 'sensor readings', at: [0, 0] },
         { id: 'check', label: 'Drift check', note: 'automatic', at: [1, 0] },
-        { id: 'candidate', label: 'New model', note: 'automatic', at: [2, 0] },
+        { id: 'candidate', label: 'New model', note: 'only after drift', at: [2, 0] },
         { id: 'gate', label: 'Approval', note: 'a named person', at: [3, 0], kind: 'gate' },
-        { id: 'production', label: 'Production', note: 'Argo CD, K3s', at: [4, 0] },
+        { id: 'production', label: 'Production', note: 'home cluster', at: [4, 0] },
         { id: 'audit', label: 'Audit trail', note: 'hash-chained', at: [1, 1], span: 3 },
       ],
       edges: [
@@ -193,7 +187,7 @@ export const content = {
   },
   footer: {
     /** Shown only on a build that went through the pipeline. */
-    lead: 'This site ships through a gate too:',
+    lead: 'How this version was published:',
     /** Each id is a job in .github/workflows/deploy.yml, except the gate. */
     steps: [
       { id: 'checks', label: 'checks' },

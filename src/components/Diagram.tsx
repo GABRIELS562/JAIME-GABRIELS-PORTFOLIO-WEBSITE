@@ -20,7 +20,7 @@ type Layout = 'wide' | 'narrow'
 type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
 const SIZES = {
-  wide: { width: 176, height: 72, gapX: 56, gapY: 52 },
+  wide: { width: 176, height: 72, gapX: 67, gapY: 52 },
   narrow: { width: 138, height: 60, gapX: 36, gapY: 34 },
 } as const
 const EDGE_GAP = 5 // space between an arrowhead and the box it points at
@@ -133,7 +133,7 @@ export function Diagram(props: DiagramProps) {
   return (
     <>
       <Drawing {...props} layout="wide" className="max-xl:hidden" />
-      <Drawing {...props} layout="narrow" className="mx-auto xl:hidden" />
+      <Drawing {...props} layout="narrow" className="max-md:mx-auto xl:hidden" />
     </>
   )
 }

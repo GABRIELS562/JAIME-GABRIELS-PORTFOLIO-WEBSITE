@@ -7,7 +7,7 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: 'border-text bg-text px-4 text-bg hover:bg-transparent hover:text-text',
   secondary: 'border-current px-4 hover:bg-text hover:text-bg',
   /** On the ink-coloured contact band. */
-  inverse: 'border-current px-4 hover:bg-bg hover:text-text',
+  inverse: 'border-current px-4 hover:bg-on-band hover:text-band',
   /** Only for the approval gate. */
   signal: 'border-signal bg-signal px-4 text-on-signal hover:border-text hover:bg-text hover:text-bg',
   quiet: 'border-transparent px-1 text-accent-text underline decoration-2 underline-offset-4 hover:decoration-4',

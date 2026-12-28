@@ -5,7 +5,7 @@ import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
 import { Lessons } from './sections/Lessons'
-import { Why } from './sections/Why'
+import { Story } from './sections/Story'
 
 export function App() {
   return (
@@ -19,7 +19,7 @@ export function App() {
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <Why />
+        <Story />
         <Lessons />
         <Contact />
       </main>

@@ -25,10 +25,7 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-10 bg-bg">
       <nav aria-label="Main" className="page flex flex-wrap items-center justify-between md:h-16 md:flex-nowrap">
-        <a href="#top" className="flex min-h-14 items-center font-extrabold">
-          {person.name}
-        </a>
-        <a href={`mailto:${person.email}`} className="mr-2 ml-auto flex min-h-11 items-center px-3 font-bold text-accent-text md:hidden">
+        <a href={`mailto:${person.email}`} className="flex min-h-14 items-center font-bold text-accent-text md:hidden">
           {nav.email}
         </a>
         <button
@@ -43,14 +40,14 @@ export function Nav() {
         </button>
         <div
           id={MENU_ID}
-          className={`${isOpen ? 'flex' : 'hidden'} w-full flex-col py-3 md:flex md:w-auto md:flex-row md:items-center md:gap-7 md:py-0`}
+          className={`${isOpen ? 'flex' : 'hidden'} w-full flex-col py-3 md:flex md:flex-row md:items-center md:gap-7 md:py-0`}
         >
           {nav.links.map(({ label, href }) => (
             <a key={href} href={href} onClick={() => setIsOpen(false)} className={LINK}>
               {label}
             </a>
           ))}
-          <div className="flex items-center gap-2 max-md:-ml-3">
+          <div className="flex items-center gap-2 max-md:-ml-3 md:ml-auto">
             <ThemeToggle />
             <ButtonLink target={person.cv} download>
               {nav.cv}

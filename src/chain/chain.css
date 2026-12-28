@@ -7,8 +7,8 @@
 .trace path { fill: none; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .baseline { stroke: var(--line); }
 .recorded { stroke: var(--text); }
-/* The recorded profile steps back, so the one that disagrees with it stands out. */
-.recorded[data-doubted] { stroke: var(--line); }
+/* The false profile becomes a shadow, so the one that disagrees with it stands out. */
+.trace .recorded[data-doubted] { fill: var(--line); fill-opacity: 0.6; stroke: none; }
 .recomputed { stroke: var(--error-text); }
 .recomputed[data-match] { stroke: var(--ok-text); }
 .verdict { color: var(--error-text); }

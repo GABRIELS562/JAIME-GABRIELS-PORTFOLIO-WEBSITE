@@ -1,12 +1,14 @@
 import { content } from '../content'
 import { SHORT_HASH, type Check, type SealedEntry } from './hash'
 import { isOver, stageStatus, STAGES, type Stage, type State } from './machine'
+import { TAMPERED } from './useRelease'
 import { FLAT_PATH, TRACE_SIZE, tracePath } from './peaks'
 
 type TraceProps = {
   state: State
   records: readonly SealedEntry[]
   checks: readonly Check[] | null
+  isTampered: boolean
 }
 
 function Peaks({ record, check }: { record: SealedEntry | undefined; check: Check | undefined }) {
@@ -32,7 +34,7 @@ function Gate({ isOpen }: { isOpen: boolean }) {
 }
 
 /** The release as one line across the page: a row of peaks for each record. */
-export function Trace({ state, records, checks }: TraceProps) {
+export function Trace({ state, records, checks, isTampered }: TraceProps) {
   const { stages, statuses, pipelineLabel, checks: verdicts } = content.chain
   const statusText = (stage: Stage): string => {
     const status = stageStatus(state, stage)
@@ -47,15 +49,20 @@ export function Trace({ state, records, checks }: TraceProps) {
         const record = records[index]
         const check = checks?.[index]
         const status = stageStatus(state, stage)
+        const isFalse = isTampered && index === TAMPERED.index
         return (
           <li key={stage} data-status={status} className="relative">
             {stage === 'gate' && <Gate isOpen={status === 'done'} />}
             <Peaks record={record} check={check} />
             <div className="mt-2 pr-2 leading-snug max-md:sr-only md:mt-3">
               <p className="stage-name font-bold">{stages[stage]}</p>
-              <p className="min-h-[2.75em] text-[0.9375rem] text-muted xl:min-h-[1.375em]">{record?.result ?? statusText(stage)}</p>
+              <p className={`min-h-[2.75em] text-[0.9375rem] xl:min-h-[1.375em] ${isFalse ? 'font-bold' : 'text-muted'}`}>{record?.result ?? statusText(stage)}</p>
               <p className="min-h-[1.375em] font-mono text-sm">{record?.hash.slice(0, SHORT_HASH)}</p>
             </div>
+            {/* Seven names do not fit on a phone: it shows the two that matter. */}
+            <p className="stage-name min-h-[1.375em] pl-3 text-xs font-bold whitespace-nowrap md:hidden" aria-hidden="true">
+              {(stage === 'gate' || isFalse) && stages[stage]}
+            </p>
             <p className="verdict min-h-[1.5em] text-center text-sm font-bold md:text-left" data-match={check?.isMatch || undefined}>
               {check && (
                 <>

@@ -27,6 +27,10 @@ Each record's hash is drawn as a row of peaks, so a changed record is something
 you can see. The colours and the typeface (made to keep similar characters
 apart) follow from that. It is a drawing of a hash, not genetic data, and says so.
 
+**One step at a time.** After a release the page offers one main button: change a
+record, check the records, run again. Offered all at once, most people would
+stop at "Released" and never see the mismatch.
+
 **Light first.** The page is drawn for the light theme, and starts in it
 whatever the system setting. Dark is there for those who choose it.
 

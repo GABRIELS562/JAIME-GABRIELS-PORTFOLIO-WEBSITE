@@ -8,18 +8,20 @@ export function Footer() {
   const { footer, site } = content
   const sha = build.sha.slice(0, SHORT_SHA)
   return (
-    <footer className="bg-text text-bg">
-      <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-2 border-t border-current/30 py-7 text-[0.9375rem]">
-        {build.isRelease && <p>{`${footer.lead} ${footer.steps.map(({ label }) => label).join(' → ')}`}</p>}
-        <p className="on-ink">
-          {build.isRelease ? (
-            <a href={`${site.source}/commit/${build.sha}`} className={LINK}>{sha}</a>
-          ) : (
-            `${sha} (${footer.localBuild})`
-          )}{' '}
-          · <time dateTime={build.date}>{build.date.slice(0, 10)}</time> ·{' '}
-          <a href={site.source} className={LINK}>{footer.source}</a>
-        </p>
+    <footer className="on-ink bg-band text-on-band">
+      <div className="page">
+        <div className="border-t border-current/30 py-7 flex flex-wrap items-center justify-between gap-x-10 gap-y-2 text-[0.9375rem]">
+          {build.isRelease && <p>{`${footer.lead} ${footer.steps.map(({ label }) => label).join(' → ')}`}</p>}
+          <p>
+            {build.isRelease ? (
+              <a href={`${site.source}/commit/${build.sha}`} className={LINK}>{sha}</a>
+            ) : (
+              `${sha} (${footer.localBuild})`
+            )}{' '}
+            · <time dateTime={build.date}>{build.date.slice(0, 10)}</time> ·{' '}
+            <a href={site.source} className={LINK}>{footer.source}</a>
+          </p>
+        </div>
       </div>
     </footer>
   )

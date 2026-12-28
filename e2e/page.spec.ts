@@ -22,7 +22,7 @@ test.describe('first screen', () => {
     for (const item of [
       hero.getByRole('heading', { name: 'Jaime Gabriels' }),
       hero.getByText('DevOps Engineer', { exact: true }),
-      hero.getByText(/^I run CI\/CD/),
+      hero.getByText(/^I build and run the pipelines/),
       hero.getByText('Open to relocation'),
       hero.getByRole('link', { name: 'Email me' }),
     ]) {
@@ -56,7 +56,7 @@ test.describe('first screen', () => {
 })
 
 test.describe('chain of custody', () => {
-  test('approve, verify, tamper, and see verification fail', async ({ page, baseURL }) => {
+  test('approve, falsify a record, and get caught', async ({ page, baseURL }) => {
     const problems = watch(page, baseURL)
     await openAtGate(page)
     const table = page.locator('table')
@@ -69,13 +69,10 @@ test.describe('chain of custody', () => {
     await expect(table.getByText('approved by visitor')).toBeVisible()
     await expect(written).toHaveCount(7)
 
-    await page.getByRole('button', { name: 'Verify it' }).click()
-    await expect(page.getByText('Every record matches.')).toBeVisible()
-
-    await page.getByRole('button', { name: 'Tamper with it' }).click()
+    await page.getByRole('button', { name: 'Change a record' }).click()
     await expect(table.getByText('skipped')).toBeVisible()
-    await page.getByRole('button', { name: 'Verify it' }).click()
-    await expect(page.getByText('No match from record 4 onwards.')).toBeVisible()
+    await page.getByRole('button', { name: 'Check the records' }).click()
+    await expect(page.getByText('Caught. Nothing matches from Scan onwards.')).toBeVisible()
     await expect(page.locator('.recomputed:not([data-match])')).toHaveCount(4)
     // The mismatch must be visible, not only labelled: each pair of drawings differs or agrees.
     const pairs = await page.locator('.peaks').evaluateAll((all) =>
@@ -94,7 +91,7 @@ test.describe('chain of custody', () => {
     await expect(page.getByText('Stopped. Production is unchanged.')).toBeVisible()
   })
 
-  test('the animated run takes about six seconds and never approves itself', async ({ page }) => {
+  test('the animated run reaches the gate in a few seconds and never approves itself', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     const approve = page.getByRole('button', { name: 'Approve release' })
@@ -104,26 +101,33 @@ test.describe('chain of custody', () => {
     await expect(page.getByRole('listitem').filter({ hasText: 'Deploy' })).toContainText('waiting')
   })
 
-  test('double-clicking Run again does not approve the new release', async ({ page }) => {
+  test('a double click never answers the next question', async ({ page }) => {
     await openAtGate(page)
-    await page.getByRole('button', { name: 'Approve release' }).dblclick()
-    await expect(page.getByRole('button', { name: 'Run again' })).toBeVisible()
+    await page.getByRole('button', { name: 'Reject' }).dblclick()
+    await expect(page.getByText('Stopped. Production is unchanged.')).toBeVisible()
     await page.getByRole('button', { name: 'Run again' }).dblclick()
     await expect(page.getByRole('button', { name: 'Approve release' })).toBeVisible()
-    await expect(page.locator('table').getByText('approved by visitor')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Approve release' }).dblclick()
+    await expect(page.getByRole('button', { name: 'Change a record' })).toBeVisible()
   })
 
-  for (const decision of ['Approve release', 'Reject']) {
-    test(`the page does not move after ${decision}`, async ({ page }) => {
-      await page.setViewportSize(PHONE)
-      await openAtGate(page)
-      const heightOf = () => page.locator('.chain').evaluate((chain) => chain.getBoundingClientRect().height)
-      const atGate = await heightOf()
-      await page.getByRole('button', { name: decision }).click()
-      await page.getByRole('button', { name: 'Run again' }).waitFor()
-      expect(Math.abs((await heightOf()) - atGate)).toBeLessThanOrEqual(1)
-    })
-  }
+  test('the page does not move at any step on a small phone', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await openAtGate(page)
+    const heightOf = () => page.locator('.chain').evaluate((chain) => Math.round(chain.getBoundingClientRect().height))
+    const atGate = await heightOf()
+    for (const [button, message] of [
+      ['Approve release', /^Released/],
+      ['Change a record', /^The Scan record/],
+      ['Check the records', /^Caught/],
+      ['Run again', /^Waiting for your/],
+      ['Reject', /^Stopped/],
+    ] as const) {
+      await page.getByRole('button', { name: button }).click()
+      await page.getByText(message).waitFor()
+      expect(await heightOf(), button).toBe(atGate)
+    }
+  })
 })
 
 test.describe('themes and accessibility', () => {
@@ -135,9 +139,9 @@ test.describe('themes and accessibility', () => {
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
       await page.getByRole('button', { name: 'Approve release' }).click()
       await page.getByRole('button', { name: 'See the record' }).click()
-      await page.getByRole('button', { name: 'Tamper with it' }).click()
-      await page.getByRole('button', { name: 'Verify it' }).click()
-      await page.getByText('No match from record 4 onwards.').waitFor()
+      await page.getByRole('button', { name: 'Change a record' }).click()
+      await page.getByRole('button', { name: 'Check the records' }).click()
+      await page.getByText('Caught. Nothing matches from Scan onwards.').waitFor()
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations).toEqual([])
     })
@@ -167,9 +171,8 @@ test('every link on the page leads somewhere', async ({ page, request }) => {
 test('scrolling reveals every section', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[data-reveal=pending]').first()).toBeAttached()
-  // Hidden drawings are the other screen size's copy. A pending career bar has no width,
-  // so Playwright calls it hidden too: it is checked by its attribute.
-  for (const element of await page.locator('[data-reveal]:visible, .career').all()) {
+  // Hidden drawings are the other screen size's copy.
+  for (const element of await page.locator('[data-reveal]:visible').all()) {
     await element.evaluate((node) => node.scrollIntoView({ block: 'center' }))
     await expect(element).toHaveAttribute('data-reveal', 'shown')
   }

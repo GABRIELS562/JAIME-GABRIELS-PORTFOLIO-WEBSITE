@@ -15,6 +15,8 @@
   --color-on-signal: var(--on-signal);
   --color-ok-text: var(--ok-text);
   --color-error-text: var(--error-text);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
   --font-sans: 'Atkinson Next', 'Atkinson Fallback', system-ui, sans-serif;
   --font-mono: 'Atkinson Mono', ui-monospace, monospace;
   --text-name: var(--size-name);
@@ -39,6 +41,11 @@
   :focus-visible {
     outline: 3px solid var(--accent-text);
     outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -72,9 +79,9 @@
   }
 }
 
-/* The page's last band swaps ink and paper, so the focus ring must swap too. */
+/* The page's last band is dark in both themes, so its focus ring is light. */
 .on-ink :focus-visible {
-  outline-color: var(--bg);
+  outline-color: var(--on-band);
 }
 
 /* The icon follows the attribute theme.js sets, so it is right before hydration. */

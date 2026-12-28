@@ -4,8 +4,8 @@ import { content } from '../content'
 export function Contact() {
   const { actions, contact, person } = content
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="on-ink bg-text text-bg">
-      <div className="page py-16 md:py-24">
+    <section id="contact" aria-labelledby="contact-heading" className="on-ink bg-band text-on-band">
+      <div className="page py-16 md:py-20">
         <h2 id="contact-heading" className="heading max-w-[20ch]">{contact.heading}</h2>
         <p className="mt-6 text-lead font-bold">
           <a href={`mailto:${person.email}`} className="underline decoration-2 underline-offset-[0.2em] hover:decoration-4">

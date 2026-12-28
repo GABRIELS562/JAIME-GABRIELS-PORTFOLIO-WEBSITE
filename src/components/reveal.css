@@ -9,14 +9,6 @@
 .diagram .barrier { stroke: var(--signal); stroke-width: 5; }
 .diagram .barrier-edge { stroke: var(--signal-edge); stroke-width: 8; stroke-linecap: square; }
 
-.career rect[data-part='0'] { fill: var(--text); }
-.career rect[data-part='1'] { fill: var(--text-muted); }
-.career rect[data-part='2'] { fill: var(--accent-text); }
-.career path { fill: none; stroke: var(--text); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.career-key[data-part='0'] { background: var(--text); }
-.career-key[data-part='1'] { background: var(--text-muted); }
-.career-key[data-part='2'] { background: var(--accent-text); }
-
 .alarms rect { fill: none; stroke: var(--text); stroke-width: 2; }
 .alarms .fired { fill: var(--text); }
 
@@ -27,12 +19,6 @@
       transform var(--duration-reveal) var(--ease-entry);
   }
   [data-reveal='pending'] { opacity: 0; transform: translateY(12px); }
-
-  .career {
-    transform-origin: left;
-    transition: transform calc(2 * var(--duration-draw)) var(--ease-entry);
-  }
-  .career[data-reveal='pending'] { opacity: 1; transform: scaleX(0); }
 
   .diagram .flow { transition: opacity var(--duration-reveal) var(--ease-entry); }
   .diagram[data-reveal='pending'] .flow { opacity: 0; }
