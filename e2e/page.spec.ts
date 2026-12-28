@@ -1,89 +1,190 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { watch } from './watch'
 
 const PHONE = { width: 360, height: 640 }
 const WIDTHS = [360, 768, 1024, 1440]
 
-/** Records console errors and any request that leaves the site's own origin. */
-function watch(page: Page) {
-  const problems: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(`console: ${message.text()}`)
-  })
-  page.on('pageerror', (error) => problems.push(`error: ${error.message}`))
-  page.on('request', (request) => {
-    const url = new URL(request.url())
-    if (url.hostname !== 'localhost') problems.push(`external: ${url.href}`)
-  })
-  return problems
+/** With reduced motion the run reaches the gate at once, so tests need no waiting. */
+async function openAtGate(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.locator('.chain').scrollIntoViewIfNeeded()
+  await page.getByRole('button', { name: 'Approve release' }).waitFor()
 }
 
-test('on a small phone the name, title, story and buttons fit the first screen', async ({ page }) => {
-  await page.setViewportSize(PHONE)
-  await page.goto('/')
-  const hero = page.locator('#top')
-  for (const item of [
-    hero.getByRole('heading', { name: 'Jaime Gabriels' }),
-    hero.getByText('DevOps Engineer', { exact: true }),
-    hero.getByText(/^16 years in an audited/),
-    hero.getByRole('link', { name: 'GitHub' }),
-  ]) {
-    await expect(item).toBeInViewport({ ratio: 1 })
+test.describe('first screen', () => {
+  test('on a small phone the name, title, story and buttons fit', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await page.goto('/')
+    const hero = page.locator('#top')
+    for (const item of [
+      hero.getByRole('heading', { name: 'Jaime Gabriels' }),
+      hero.getByText('DevOps Engineer', { exact: true }),
+      hero.getByText(/^16 years in an audited/),
+      hero.getByRole('link', { name: 'GitHub' }),
+    ]) {
+      await expect(item).toBeInViewport({ ratio: 1 })
+    }
+  })
+
+  for (const width of WIDTHS) {
+    test(`no sideways scroll, console errors or external requests at ${width}px`, async ({ page, baseURL }) => {
+      const problems = watch(page, baseURL)
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/', { waitUntil: 'networkidle' })
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+      expect(problems).toEqual([])
+    })
   }
 })
 
-for (const width of WIDTHS) {
-  test(`no sideways scroll, console errors or external requests at ${width}px`, async ({ page }) => {
-    const problems = watch(page)
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/', { waitUntil: 'networkidle' })
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(overflow).toBeLessThanOrEqual(0)
+test.describe('chain of custody', () => {
+  test('approve, verify, tamper, and see verification fail', async ({ page, baseURL }) => {
+    const problems = watch(page, baseURL)
+    await openAtGate(page)
+    const table = page.getByRole('table', { name: 'Release ledger' })
+    await expect(table.getByRole('row')).toHaveCount(5)
+
+    await page.getByRole('button', { name: 'Approve release' }).click()
+    await expect(table.getByText('approved by visitor')).toBeVisible()
+    await expect(table.getByRole('row')).toHaveCount(8)
+
+    await page.getByRole('button', { name: 'Verify chain' }).click()
+    await expect(page.getByText('The chain is intact.')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Tamper with a record' }).click()
+    await expect(table.getByText('skipped')).toBeVisible()
+    await page.getByRole('button', { name: 'Verify chain' }).click()
+    await expect(page.getByText('The chain is broken from record 4.')).toBeVisible()
     expect(problems).toEqual([])
   })
-}
 
-for (const colorScheme of ['dark', 'light'] as const) {
-  test(`${colorScheme} theme follows the system and passes axe`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme })
-    await page.goto('/')
-    await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations).toEqual([])
+  test('works from the keyboard, and rejecting rolls back', async ({ page }) => {
+    await openAtGate(page)
+    await page.getByRole('button', { name: 'Tamper with a record' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Reject' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('table').getByText('last good release restored')).toBeVisible()
   })
-}
 
-test('a chosen theme survives a reload', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Switch to light theme' }).click()
-  await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  test('the animated run takes about six seconds and never approves itself', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const approve = page.getByRole('button', { name: 'Approve release' })
+    await approve.waitFor({ timeout: 9000 })
+    await expect(page.getByText('Nothing ships without a named approval.')).toBeVisible({ timeout: 12_000 })
+    await expect(approve).toBeVisible()
+    await expect(page.getByRole('table').getByText('Deploy')).toHaveCount(0)
+  })
+
+  test('double-clicking Run again does not approve the new release', async ({ page }) => {
+    await openAtGate(page)
+    await page.getByRole('button', { name: 'Approve release' }).dblclick()
+    await expect(page.getByRole('button', { name: 'Run again' })).toBeVisible()
+    await page.getByRole('button', { name: 'Run again' }).dblclick()
+    await expect(page.getByRole('button', { name: 'Approve release' })).toBeVisible()
+    await expect(page.getByRole('table').getByText('approved by visitor')).toHaveCount(0)
+  })
+
+  test('the page does not move while the run plays', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await openAtGate(page)
+    const heightOf = () => page.locator('.chain').evaluate((chain) => chain.getBoundingClientRect().height)
+    const atGate = await heightOf()
+    await page.getByRole('button', { name: 'Approve release' }).click()
+    await page.getByRole('button', { name: 'Run again' }).waitFor()
+    expect(Math.abs((await heightOf()) - atGate)).toBeLessThanOrEqual(1)
+  })
 })
 
-test('the proof numbers wait at zero, then count up to their real values', async ({ page }) => {
-  await page.setViewportSize(PHONE)
-  await page.goto('/')
-  const first = page.locator('#proof li').first()
-  await expect(first.locator('[aria-hidden]')).toHaveText('0')
-  await first.scrollIntoViewIfNeeded()
-  await expect(first.locator('[aria-hidden]')).toHaveText('40')
+test.describe('themes and accessibility', () => {
+  for (const colorScheme of ['dark', 'light'] as const) {
+    test(`${colorScheme} theme follows the system and passes axe`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await openAtGate(page)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
+      for (const summary of await page.locator('summary').all()) await summary.click()
+      const { violations } = await new AxeBuilder({ page }).analyze()
+      expect(violations).toEqual([])
+    })
+  }
+
+  test('a chosen theme survives a reload', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Switch to light theme' }).click()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  })
 })
 
-test('printing before scrolling shows the real numbers', async ({ page }) => {
-  await page.setViewportSize(PHONE)
-  await page.goto('/')
-  const number = page.locator('#proof li').first().locator('[aria-hidden]')
-  await expect(number).toHaveText('0')
-  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
-  await expect(number).toHaveText('40')
+test.describe('proof strip', () => {
+  const firstNumber = (page: Page) => page.locator('#proof li').first().locator('[aria-hidden]')
+
+  test('numbers wait at zero, then count up to their real values', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await page.goto('/')
+    await expect(firstNumber(page)).toHaveText('0')
+    await page.locator('#proof li').first().scrollIntoViewIfNeeded()
+    await expect(firstNumber(page)).toHaveText('40')
+  })
+
+  test('printing before scrolling shows the real numbers', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await page.goto('/')
+    await expect(firstNumber(page)).toHaveText('0')
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+    await expect(firstNumber(page)).toHaveText('40')
+  })
+
+  test('under reduced motion the numbers never move', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await expect(firstNumber(page)).toHaveText('40')
+  })
 })
 
-test('under reduced motion the proof numbers never move', async ({ page }) => {
-  await page.setViewportSize(PHONE)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/', { waitUntil: 'networkidle' })
-  await expect(page.locator('#proof li').first().locator('[aria-hidden]')).toHaveText('40')
+test('every link on the page leads somewhere', async ({ page, request }) => {
+  await page.goto('/')
+  const links = await page.locator('a').evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''))
+  for (const href of new Set(links)) {
+    if (href.startsWith('#')) await expect(page.locator(href), href).toHaveCount(1)
+    else if (href.startsWith('/')) expect((await request.get(href)).status(), href).toBe(200)
+    else expect(href).toMatch(/^(https:\/\/|mailto:)/)
+  }
+})
+
+test('scrolling reveals every section', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('[data-reveal=pending]').first()).toBeAttached()
+  for (const element of await page.locator('[data-reveal]:visible').all()) await element.scrollIntoViewIfNeeded()
+  await expect(page.locator('[data-reveal=pending]:visible')).toHaveCount(0)
+})
+
+test('no todo or draft text reaches the built files', () => {
+  const source = readFileSync('src/content.ts', 'utf8')
+  const unfinished = [...source.matchAll(/\b(?:todo|draft)\(\s*'([^']+)'/g)].map(([, text = '']) => text)
+  expect(unfinished.length).toBe((source.match(/: (?:todo|draft)\(/g) ?? []).length)
+
+  const built = readdirSync('dist', { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.(html|js)$/.test(file))
+    .map((file) => readFileSync(`dist/${file}`, 'utf8'))
+    .join('\n')
+  expect(unfinished.filter((text) => built.includes(text))).toEqual([])
+})
+
+test('the 404 page is finished and has no errors', async ({ page, baseURL }) => {
+  const problems = watch(page, baseURL)
+  await page.goto('/404.html')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Back to the home page' })).toHaveAttribute('href', '/')
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  expect(problems).toEqual([])
 })
 
 test.describe('without JavaScript', () => {
@@ -94,6 +195,7 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('heading', { name: 'Jaime Gabriels' })).toBeVisible()
     await expect(page.locator('#proof li').first()).toContainText('40')
     await expect(page.getByRole('link', { name: 'Experience' })).toBeVisible()
+    await expect(page.getByText('This demonstration needs JavaScript.')).toBeVisible()
     await expect(page.getByRole('button')).toHaveCount(0)
   })
 })
