@@ -10,7 +10,7 @@ from Jaime and cannot be checked from this repository.
 |---|---|
 | Runs CI/CD, releases and environments for 40 production microservices | Jaime's CV |
 | 16 years as a forensic DNA analyst, with expert evidence in court | Jaime's CV. Jun 2008 to Mar 2024: 15 years 9 months, rounded up |
-| Kubernetes certified (CKA), Cape Town, open to relocation, one month's notice | Jaime's CV |
+| Kubernetes certified (CKA), Cape Town, open to relocation | Jaime's CV |
 | Roles and dates in the career line | Jaime's CV. The line is drawn from the months in `src/content.ts` |
 | Built and ran a laboratory information system at LabDNA Scientific | Jaime's CV |
 | "Why I care about approval" | Written for Jaime, in the first person, to be confirmed by Jaime |

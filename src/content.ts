@@ -189,8 +189,7 @@ export const content = {
     },
   },
   contact: {
-    heading: 'Hiring for DevOps or platform engineering?',
-    text: 'I am in Cape Town, open to relocating, and on one month’s notice.',
+    heading: 'Ask me about any of it.',
   },
   footer: {
     /** Shown only on a build that went through the pipeline. */

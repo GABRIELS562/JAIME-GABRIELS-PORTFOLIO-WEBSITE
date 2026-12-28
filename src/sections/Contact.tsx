@@ -7,8 +7,7 @@ export function Contact() {
     <section id="contact" aria-labelledby="contact-heading" className="on-ink bg-text text-bg">
       <div className="page py-16 md:py-24">
         <h2 id="contact-heading" className="heading max-w-[20ch]">{contact.heading}</h2>
-        <p className="mt-4 text-story leading-snug">{contact.text}</p>
-        <p className="mt-8 text-lead font-bold">
+        <p className="mt-6 text-lead font-bold">
           <a href={`mailto:${person.email}`} className="underline decoration-2 underline-offset-[0.2em] hover:decoration-4">
             {person.email}
           </a>
