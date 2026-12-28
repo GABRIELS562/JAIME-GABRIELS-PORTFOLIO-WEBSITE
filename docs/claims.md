@@ -13,6 +13,8 @@ from Jaime and cannot be checked from this repository.
 | Every sample had a record of who had handled it, and Jaime had to be able to account for it in court | Follows from "chain-of-custody controls" and "expert court testimony" in the CV; confirmed by Jaime, 2026-12-28 |
 | Laboratory information system at LabDNA Scientific that kept chain-of-custody records | Jaime's CV |
 | DevOps engineer at an IT consultancy since December 2025 | Jaime's CV |
+| Built on AWS for clients, using Terraform | Jaime's CV ("AWS client proofs of concept") |
+| Only DevOps engineer on a new eight-service platform, from supplier handover to staging; checksum-verified images brought in through a jump box; services scaled and pods deleted under load with no work lost or duplicated | Jaime's CV ("New platform deployment"). Names no client or product |
 | Certified in Kubernetes (CKA), AWS (Solutions Architect Associate) and Terraform (Associate); Cape Town; open to relocation | Jaime's CV |
 
 The release is a simulation and says so. Its hashes are computed in the

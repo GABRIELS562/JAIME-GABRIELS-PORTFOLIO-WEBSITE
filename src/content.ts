@@ -110,8 +110,15 @@ export const content = {
     paragraphs: [
       'I was a DNA analyst at the SAPS Forensic Science Laboratory for almost 16 years. Every sample had a record of who had handled it, and I had to be able to account for that record in court.',
       'In 2024 I moved into software and built a laboratory information system at LabDNA Scientific. It had to keep the same kind of record.',
-      'I have been a DevOps engineer at an IT consultancy since December 2025. On OpenShift, I replaced manual deployments with GitLab pipelines that wait for approval and can roll back automatically.',
+      'I have been a DevOps engineer at an IT consultancy since December 2025. On OpenShift, I replaced manual deployments with GitLab pipelines that wait for approval and can roll back automatically. I have also built on AWS for clients, using Terraform.',
     ],
+    work: {
+      title: 'Bringing a new platform to staging',
+      paragraphs: [
+        'I was the only DevOps engineer on a new platform of eight services, and took it from supplier handover to a running staging environment. Its images could not be pulled from outside, so I brought them in through a jump box, with their checksums verified.',
+        'I then scaled services and deleted pods under load, and confirmed that no work was lost or duplicated.',
+      ],
+    },
   },
   lessons: {
     heading: 'What went wrong, and what I changed',
