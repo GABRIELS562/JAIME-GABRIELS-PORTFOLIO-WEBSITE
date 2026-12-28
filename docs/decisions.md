@@ -28,7 +28,17 @@ WCAG AA, and `tokens.test.ts` fails if one stops passing.
 
 **Amber means one thing.** A gate, or something waiting for a person.
 
-**Missing content is typed.** A `todo(...)` or `draft(...)` in `src/content.ts`
+**The page does not repeat the CV.** Most visitors arrive from it. A fact stays
+only if a CV cannot show it, or if it helps someone decide or make contact.
+Full skills, the bootcamp and smaller engagements are left to the CV.
+
+**A rejected release is stopped, not rolled back.** The gate sits before
+Deploy, so there is nothing in production to undo.
+
+**A project's decisions appear only with its public source.** They are claims
+about code, so a reader must be able to check them.
+
+**Missing content is typed.** A `todo(...)` in `src/content.ts`
 shows as a dashed marker in development and never reaches a build.
 
 **No preview deploys.** A Cloudflare token that can upload a preview can also

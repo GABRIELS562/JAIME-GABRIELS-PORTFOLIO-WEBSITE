@@ -12,7 +12,7 @@ Needs Node 24 (`nvm use`).
 
 ```bash
 npm ci
-npm run dev        # missing content and drafts show as dashed markers
+npm run dev        # missing content shows as a dashed marker
 npm run build      # static site in dist/
 npm run preview    # serve the build with the production headers
 ```
