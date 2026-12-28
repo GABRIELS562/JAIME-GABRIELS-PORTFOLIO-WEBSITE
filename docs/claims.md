@@ -10,7 +10,7 @@ from Jaime and cannot be checked from this repository.
 |---|---|
 | Builds and runs the pipelines that take code into production; replaced manual deployments with GitLab pipelines with approval and automated rollback, on OpenShift | Jaime's CV |
 | Forensic DNA analyst until 2024, almost 16 years, with expert evidence in court | Jaime's CV. Jun 2008 to Mar 2024: 15 years 9 months |
-| Every sample had a record of who had handled it, and Jaime had to be able to account for it in court | Follows from "chain-of-custody controls" and "expert court testimony" in the CV. To be confirmed by Jaime |
+| Every sample had a record of who had handled it, and Jaime had to be able to account for it in court | Follows from "chain-of-custody controls" and "expert court testimony" in the CV; confirmed by Jaime, 2026-12-28 |
 | Laboratory information system at LabDNA Scientific that kept chain-of-custody records | Jaime's CV |
 | DevOps engineer at an IT consultancy since December 2025 | Jaime's CV |
 | Certified in Kubernetes (CKA), AWS (Solutions Architect Associate) and Terraform (Associate); Cape Town; open to relocation | Jaime's CV |
