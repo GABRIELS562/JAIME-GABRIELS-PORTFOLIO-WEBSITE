@@ -4,11 +4,11 @@
  */
 export const STAGES = ['commit', 'build', 'test', 'scan', 'gate', 'deploy', 'monitor'] as const
 export type Stage = (typeof STAGES)[number]
-export type RecordedStage = Stage | 'rollback'
+export type RecordedStage = Stage | 'stopped'
 
-export type Phase = 'idle' | 'running' | 'awaiting' | 'releasing' | 'released' | 'rollingBack' | 'rolledBack'
+export type Phase = 'idle' | 'running' | 'awaiting' | 'releasing' | 'released' | 'stopping' | 'stopped'
 export type StageStatus = 'waiting' | 'running' | 'awaiting' | 'done' | 'rejected'
-export type Result = 'recorded' | 'passed' | 'approved by visitor' | 'rejected by visitor' | 'completed' | 'last good release restored'
+export type Result = 'recorded' | 'passed' | 'approved by visitor' | 'rejected by visitor' | 'completed' | 'production unchanged'
 
 export type Entry = { readonly stage: RecordedStage; readonly result: Result; readonly time: string }
 
@@ -48,12 +48,11 @@ const record = (state: State, stage: RecordedStage, result: Result, time: string
 ]
 
 function completeStep(state: State, time: string): State {
-  if (state.phase === 'rollingBack') {
+  if (state.phase === 'stopping') {
     return {
       ...state,
-      phase: 'rolledBack',
-      position: 0,
-      entries: record(state, 'rollback', 'last good release restored', time),
+      phase: 'stopped',
+      entries: record(state, 'stopped', 'production unchanged', time),
     }
   }
   if (state.phase !== 'running' && state.phase !== 'releasing') return state
@@ -83,7 +82,7 @@ export function transition(state: State, event: Event): State {
       }
     case 'reject':
       if (state.phase !== 'awaiting') return state
-      return { ...state, phase: 'rollingBack', entries: record(state, 'gate', 'rejected by visitor', event.time) }
+      return { ...state, phase: 'stopping', entries: record(state, 'gate', 'rejected by visitor', event.time) }
     case 'waitedLong':
       return state.phase === 'awaiting' ? { ...state, hasWaitedLong: true } : state
     case 'reset':
@@ -99,6 +98,5 @@ export function stageStatus({ phase, position, entries }: State, stage: Stage): 
   return isActive && STAGES[position] === stage ? 'running' : 'waiting'
 }
 
-/** Phases in which nothing more happens until the visitor acts. */
-export const isSettled = (phase: Phase): boolean =>
-  phase === 'awaiting' || phase === 'released' || phase === 'rolledBack'
+/** The run has ended and the visitor can inspect its record. */
+export const isOver = (phase: Phase): boolean => phase === 'released' || phase === 'stopped'

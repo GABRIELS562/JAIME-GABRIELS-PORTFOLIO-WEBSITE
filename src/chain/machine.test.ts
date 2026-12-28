@@ -29,7 +29,7 @@ describe('the approval gate', () => {
       }
     }
     // The search is exhaustive: it ends only when no new state can be found.
-    expect([...seen.values()].some(({ phase }) => phase === 'rolledBack')).toBe(true)
+    expect([...seen.values()].some(({ phase }) => phase === 'stopped')).toBe(true)
     for (const state of seen.values()) {
       expect(stageStatus(state, 'deploy')).toBe('waiting')
       expect(state.phase).not.toBe('releasing')
@@ -50,12 +50,12 @@ describe('the approval gate', () => {
   })
 })
 
-test('a rejection always ends in a recorded rollback, whatever comes next', () => {
+test('a rejection always ends in a recorded stop, whatever comes next', () => {
   const rejected = transition(atGate, reject)
   for (const interruption of [approve, reject, { type: 'start' }, { type: 'waitedLong' }] as const) {
     const ended = run([interruption, step], rejected)
-    expect(ended.phase).toBe('rolledBack')
-    expect(ended.entries.at(-1)?.stage).toBe('rollback')
+    expect(ended.phase).toBe('stopped')
+    expect(ended.entries.at(-1)?.stage).toBe('stopped')
   }
 })
 
