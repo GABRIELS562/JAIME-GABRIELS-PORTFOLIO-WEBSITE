@@ -8,11 +8,11 @@ const read = (name: string): string => readFileSync(`${FOLDER}/${name}`, 'utf8')
 const jobsIn = (name: string): string[] =>
   [...(read(name).split('\njobs:\n')[1] ?? '').matchAll(/^ {2}([\w-]+):$/gm)].flatMap(([, job]) => (job ? [job] : []))
 
-describe('the pipeline drawn in the footer is the pipeline in the repo', () => {
-  test('every box except the gate is a job', () => {
+describe('the pipeline named in the footer is the pipeline in the repo', () => {
+  test('every step except the gate is a job', () => {
     const jobs = jobsIn('deploy.yml')
-    const boxes = content.footer.diagram.nodes.map(({ id }) => id).filter((id) => id !== 'approval')
-    expect(boxes.filter((box) => !jobs.includes(box))).toEqual([])
+    const steps = content.footer.steps.map(({ id }) => id).filter((id) => id !== 'approval')
+    expect(steps.filter((step) => !jobs.includes(step))).toEqual([])
   })
 
   test.each([

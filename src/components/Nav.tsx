@@ -28,6 +28,9 @@ export function Nav() {
         <a href="#top" className="flex min-h-14 items-center font-semibold tracking-tight">
           {person.name}
         </a>
+        <a href={`mailto:${person.email}`} className="mr-2 ml-auto flex min-h-11 items-center px-3 font-medium text-accent-text md:hidden">
+          {nav.email}
+        </a>
         <button
           ref={menuButton}
           type="button"

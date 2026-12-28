@@ -16,14 +16,14 @@ const build = {
   isRelease: process.env.DEPLOY_BUILD === 'true',
 }
 
-/** Hiding a draft on the page is not enough: this keeps its text out of the JavaScript too. */
+/** Hiding a todo on the page is not enough: this keeps its text out of the JavaScript too. */
 const dropUnfinishedText: Plugin = {
   name: 'drop-unfinished-text',
   apply: 'build',
   enforce: 'pre',
   transform(code, id) {
     if (!id.endsWith('/src/content.ts')) return null
-    return { code: code.replace(/\b(todo|draft)\(\s*'(?:[^'\\]|\\.)*'/g, "$1(''"), map: null }
+    return { code: code.replace(/\b(todo)\(\s*'(?:[^'\\]|\\.)*'/g, "$1(''"), map: null }
   },
 }
 

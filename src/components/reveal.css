@@ -6,7 +6,16 @@
 .diagram rect { fill: var(--bg); stroke: var(--line-strong); }
 .diagram text { fill: var(--text); font-size: 15px; font-weight: 500; }
 .diagram .note { fill: var(--text-muted); font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
-.diagram [data-kind='gate'] rect { stroke: var(--signal); stroke-width: 1.5; }
+.diagram .barrier { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; }
+.diagram [data-active] rect { stroke: var(--accent-bright); stroke-width: 2; }
+
+.tiles rect { fill: var(--accent); }
+.career-bar rect[data-part='0'] { fill: var(--text-muted); }
+.career-bar rect[data-part='1'] { fill: var(--accent); opacity: 0.55; }
+.career-bar rect[data-part='2'] { fill: var(--accent-bright); }
+.career-key[data-part='0'] { background: var(--text-muted); }
+.career-key[data-part='1'] { background: var(--accent); opacity: 0.55; }
+.career-key[data-part='2'] { background: var(--accent-bright); }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal] {
@@ -16,11 +25,11 @@
   }
   [data-reveal='pending'] { opacity: 0; transform: translateY(12px); }
 
-  .timeline-line {
-    transform-origin: top;
+  .career-bar {
+    transform-origin: left;
     transition: transform calc(2 * var(--duration-draw)) var(--ease-entry);
   }
-  [data-reveal='pending'].timeline-line { opacity: 1; transform: scaleY(0); }
+  .career-bar[data-reveal='pending'] { opacity: 1; transform: scaleX(0); }
 
   .diagram .flow { transition: opacity var(--duration-reveal) var(--ease-entry); }
   .diagram[data-reveal='pending'] .flow { opacity: 0; }

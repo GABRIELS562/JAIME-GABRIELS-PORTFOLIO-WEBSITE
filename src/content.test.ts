@@ -3,16 +3,17 @@ import { describe, expect, test } from 'vitest'
 import { content } from './content'
 
 describe('content', () => {
-  test('every number on the proof strip is in docs/claims.md', () => {
+  test('every number shown at large size is in docs/claims.md', () => {
     const claims = readFileSync('docs/claims.md', 'utf8')
-    const { facts } = content.proof
-    const unsourced = facts.filter(({ value, label }) => !claims.includes(`| ${value} ${label} |`))
+    const unsourced = content.work.numbers.filter(({ value, label }) => !claims.includes(`| ${value} ${label} |`))
     expect(unsourced).toEqual([])
   })
 
-  test('the proof strip has five facts and the nav has four links', () => {
-    expect(content.proof.facts).toHaveLength(5)
-    expect(content.nav.links).toHaveLength(4)
+  test('every decision points at a box in its diagram', () => {
+    for (const { diagram, decisions } of content.projects.items) {
+      const boxes: string[] = diagram.nodes.map(({ id }) => id)
+      expect(decisions.filter(({ node }) => !boxes.includes(node))).toEqual([])
+    }
   })
 
   test('the site address is a bare https origin', () => {

@@ -10,12 +10,9 @@
   --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
-  --color-dim: var(--text-dim);
   --color-accent: var(--accent);
-  --color-accent-bright: var(--accent-bright);
   --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
-  --color-signal: var(--signal);
   --color-signal-text: var(--signal-text);
   --color-ok-text: var(--ok-text);
   --color-error-text: var(--error-text);
@@ -24,7 +21,6 @@
   --text-name: var(--size-name);
   --text-title: var(--size-title);
   --text-story: var(--size-story);
-  --text-heading: var(--size-heading);
   --text-email: var(--size-email);
   --text-numeral: var(--size-numeral);
   --text-label: var(--size-label);
@@ -61,6 +57,14 @@
   max-width: calc(var(--page) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
+}
+
+@utility heading {
+  font-size: var(--size-heading);
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 @utility label {

@@ -20,11 +20,13 @@ type Layout = 'wide' | 'narrow'
 type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
 const SIZES = {
-  wide: { width: 176, height: 68, gapX: 60, gapY: 52 },
+  wide: { width: 146, height: 64, gapX: 40, gapY: 48 },
   narrow: { width: 138, height: 60, gapX: 36, gapY: 34 },
 } as const
 const EDGE_GAP = 5 // space between an arrowhead and the box it points at
 const PAD = 2
+const GATE_REACH = 14
+const GATE_CAP = 6
 
 /** Phones get the same drawing with rows and columns swapped, so text keeps its size. */
 function boxOf({ at: [column, row], span = 1 }: DiagramNode, layout: Layout): Box {
@@ -52,7 +54,27 @@ function edgePath(from: Box, to: Box, layout: Layout): string {
     : `M${from.x + from.width} ${y}H${to.x + to.width / 2}V${to.y - EDGE_GAP}`
 }
 
-function Drawing({ data, layout, className, name }: { data: DiagramData; layout: Layout; className: string; name: string }) {
+/** The hero's barrier, across the line that leads into a gate. */
+function barrierPath({ x, y, width, height }: Box, layout: Layout): string {
+  const { gapX, gapY } = SIZES[layout]
+  if (layout === 'wide') {
+    const top = y + height / 2 - GATE_REACH
+    const left = x - gapX / 2 - GATE_CAP
+    return `M${left + GATE_CAP} ${top}v${2 * GATE_REACH}M${left} ${top}h${2 * GATE_CAP}M${left} ${top + 2 * GATE_REACH}h${2 * GATE_CAP}`
+  }
+  const left = x + width / 2 - GATE_REACH
+  const top = y - gapY / 2 - GATE_CAP
+  return `M${left} ${top + GATE_CAP}h${2 * GATE_REACH}M${left} ${top}v${2 * GATE_CAP}M${left + 2 * GATE_REACH} ${top}v${2 * GATE_CAP}`
+}
+
+type DiagramProps = {
+  data: DiagramData
+  name: string
+  /** The box to outline, if any. */
+  activeNode?: string | null
+}
+
+function Drawing({ data, layout, className, name, activeNode }: DiagramProps & { layout: Layout; className: string }) {
   const boxes = new Map(data.nodes.map((node) => [node.id, boxOf(node, layout)]))
   const boxFor = (id: string): Box => {
     const box = boxes.get(id)
@@ -91,7 +113,8 @@ function Drawing({ data, layout, className, name }: { data: DiagramData; layout:
         const { x, y, width: boxWidth, height: boxHeight } = boxFor(node.id)
         const middle = y + boxHeight / 2
         return (
-          <g key={node.id} className="node" data-kind={node.kind}>
+          <g key={node.id} className="node" data-active={node.id === activeNode || undefined}>
+            {node.kind === 'gate' && <path className="barrier" d={barrierPath(boxFor(node.id), layout)} />}
             <rect x={x} y={y} width={boxWidth} height={boxHeight} rx="6" />
             <text x={x + boxWidth / 2} y={middle - 9} textAnchor="middle" dominantBaseline="central">
               {node.label}
@@ -106,11 +129,11 @@ function Drawing({ data, layout, className, name }: { data: DiagramData; layout:
   )
 }
 
-export function Diagram({ data, name }: { data: DiagramData; name: string }) {
+export function Diagram(props: DiagramProps) {
   return (
     <>
-      <Drawing data={data} name={name} layout="wide" className="max-lg:hidden" />
-      <Drawing data={data} name={name} layout="narrow" className="lg:hidden" />
+      <Drawing {...props} layout="wide" className="max-lg:hidden" />
+      <Drawing {...props} layout="narrow" className="lg:hidden" />
     </>
   )
 }
