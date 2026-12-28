@@ -17,11 +17,15 @@
   --color-on-accent: var(--on-accent);
   --color-signal: var(--signal);
   --color-signal-text: var(--signal-text);
+  --color-ok-text: var(--ok-text);
+  --color-error-text: var(--error-text);
   --font-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --text-name: var(--size-name);
   --text-title: var(--size-title);
   --text-story: var(--size-story);
+  --text-heading: var(--size-heading);
+  --text-email: var(--size-email);
   --text-numeral: var(--size-numeral);
   --text-label: var(--size-label);
   --radius-ui: var(--radius);
@@ -29,7 +33,7 @@
 
 @layer base {
   html {
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -72,6 +76,16 @@
   display: none;
 }
 
+.needs-no-js {
+  display: none;
+}
+@media print {
+  details::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+}
+
 /* Without JavaScript the menu is simply open and its buttons are gone. */
 @media (scripting: none) {
   #site-menu {
@@ -79,5 +93,8 @@
   }
   .needs-js {
     display: none;
+  }
+  .needs-no-js {
+    display: block;
   }
 }
