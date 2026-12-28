@@ -20,7 +20,7 @@ type Layout = 'wide' | 'narrow'
 type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
 const SIZES = {
-  wide: { width: 146, height: 64, gapX: 40, gapY: 48 },
+  wide: { width: 176, height: 72, gapX: 56, gapY: 52 },
   narrow: { width: 138, height: 60, gapX: 36, gapY: 34 },
 } as const
 const EDGE_GAP = 5 // space between an arrowhead and the box it points at
@@ -67,14 +67,9 @@ function barrierPath({ x, y, width, height }: Box, layout: Layout): string {
   return `M${left} ${top + GATE_CAP}h${2 * GATE_REACH}M${left} ${top}v${2 * GATE_CAP}M${left + 2 * GATE_REACH} ${top}v${2 * GATE_CAP}`
 }
 
-type DiagramProps = {
-  data: DiagramData
-  name: string
-  /** The box to outline, if any. */
-  activeNode?: string | null
-}
+type DiagramProps = { data: DiagramData; name: string }
 
-function Drawing({ data, layout, className, name, activeNode }: DiagramProps & { layout: Layout; className: string }) {
+function Drawing({ data, layout, className, name }: DiagramProps & { layout: Layout; className: string }) {
   const boxes = new Map(data.nodes.map((node) => [node.id, boxOf(node, layout)]))
   const boxFor = (id: string): Box => {
     const box = boxes.get(id)
@@ -113,9 +108,14 @@ function Drawing({ data, layout, className, name, activeNode }: DiagramProps & {
         const { x, y, width: boxWidth, height: boxHeight } = boxFor(node.id)
         const middle = y + boxHeight / 2
         return (
-          <g key={node.id} className="node" data-active={node.id === activeNode || undefined}>
-            {node.kind === 'gate' && <path className="barrier" d={barrierPath(boxFor(node.id), layout)} />}
-            <rect x={x} y={y} width={boxWidth} height={boxHeight} rx="6" />
+          <g key={node.id} className="node">
+            {node.kind === 'gate' && (
+              <>
+                <path className="barrier barrier-edge" d={barrierPath(boxFor(node.id), layout)} />
+                <path className="barrier" d={barrierPath(boxFor(node.id), layout)} />
+              </>
+            )}
+            <rect x={x} y={y} width={boxWidth} height={boxHeight} />
             <text x={x + boxWidth / 2} y={middle - 9} textAnchor="middle" dominantBaseline="central">
               {node.label}
             </text>
@@ -132,8 +132,8 @@ function Drawing({ data, layout, className, name, activeNode }: DiagramProps & {
 export function Diagram(props: DiagramProps) {
   return (
     <>
-      <Drawing {...props} layout="wide" className="max-lg:hidden" />
-      <Drawing {...props} layout="narrow" className="lg:hidden" />
+      <Drawing {...props} layout="wide" className="max-xl:hidden" />
+      <Drawing {...props} layout="narrow" className="mx-auto xl:hidden" />
     </>
   )
 }

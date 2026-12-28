@@ -6,7 +6,7 @@ const TEXT_TOKENS = ['text', 'text-muted', 'accent-text', 'signal-text', 'ok-tex
 const BACKGROUNDS = ['bg', 'surface']
 
 const css = readFileSync('src/design/tokens.css', 'utf8')
-const [darkCss = '', lightCss = ''] = css.split(":root[data-theme='light']")
+const [lightCss = '', darkCss = ''] = css.split(":root[data-theme='dark']")
 
 const readColours = (block: string): Record<string, string> =>
   Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map(([, name, hex]) => [name, hex]))
@@ -40,7 +40,7 @@ describe.each([
     },
   )
 
-  test('button text is readable on the accent', () => {
-    expect(contrast(colour('on-accent'), colour('accent-text'))).toBeGreaterThanOrEqual(AA_TEXT)
+  test('the text on the amber approval button is readable', () => {
+    expect(contrast(colour('on-signal'), colour('signal'))).toBeGreaterThanOrEqual(AA_TEXT)
   })
 })

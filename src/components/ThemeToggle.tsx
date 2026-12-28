@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { getTheme, setTheme, subscribeToTheme, type Theme } from '../theme/theme'
 
-const getServerTheme = (): Theme => 'dark'
+const getServerTheme = (): Theme => 'light'
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, getServerTheme)

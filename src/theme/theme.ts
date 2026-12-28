@@ -3,7 +3,7 @@ export type Theme = 'dark' | 'light'
 const STORAGE_KEY = 'theme' // public/theme.js reads the same key
 
 export const getTheme = (): Theme =>
-  document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 
 export function setTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme

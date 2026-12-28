@@ -7,24 +7,20 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
-  --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
-  --color-on-accent: var(--on-accent);
+  --color-signal: var(--signal);
   --color-signal-text: var(--signal-text);
+  --color-on-signal: var(--on-signal);
   --color-ok-text: var(--ok-text);
   --color-error-text: var(--error-text);
-  --font-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Atkinson Next', 'Atkinson Fallback', system-ui, sans-serif;
+  --font-mono: 'Atkinson Mono', ui-monospace, monospace;
   --text-name: var(--size-name);
   --text-title: var(--size-title);
   --text-story: var(--size-story);
-  --text-email: var(--size-email);
-  --text-numeral: var(--size-numeral);
-  --text-label: var(--size-label);
-  --radius-ui: var(--radius);
+  --text-lead: var(--size-lead);
 }
 
 @layer base {
@@ -36,14 +32,13 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-optical-sizing: auto;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--accent-text);
+    outline: 3px solid var(--accent-text);
     outline-offset: 3px;
-    border-radius: 2px;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -61,17 +56,25 @@
 
 @utility heading {
   font-size: var(--size-heading);
-  font-weight: 620;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-weight: 800;
+  line-height: 1.08;
   text-wrap: balance;
 }
 
-@utility label {
-  font-family: var(--font-mono);
-  font-size: var(--size-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+@utility link {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-thickness: 4px;
+  }
+}
+
+/* The page's last band swaps ink and paper, so the focus ring must swap too. */
+.on-ink :focus-visible {
+  outline-color: var(--bg);
 }
 
 /* The icon follows the attribute theme.js sets, so it is right before hydration. */
@@ -83,13 +86,6 @@
 .needs-no-js {
   display: none;
 }
-@media print {
-  details::details-content {
-    content-visibility: visible;
-    block-size: auto;
-  }
-}
-
 /* Without JavaScript the menu is simply open and its buttons are gone. */
 @media (scripting: none) {
   #site-menu {

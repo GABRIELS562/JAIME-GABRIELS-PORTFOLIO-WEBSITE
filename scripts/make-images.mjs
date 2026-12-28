@@ -2,6 +2,8 @@
 // Run `npm run images` after changing the name, title or story line.
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
+import { createHash } from 'node:crypto'
+import { tracePath } from '../src/chain/peaks.ts'
 import { content } from '../src/content.ts'
 
 const ROOT = new URL('../', import.meta.url)
@@ -26,23 +28,30 @@ function toIco(png) {
 }
 
 const favicon = (await read('public/favicon.svg')).toString()
-const inter = (await read('src/assets/fonts/inter-latin.woff2')).toString('base64')
+const font = (await read('src/assets/fonts/atkinson-next-latin.woff2')).toString('base64')
 const { person, hero } = content
 
+/** Four finished records and the closed gate, as on the page. */
+const COLUMN = 200
+const stages = ['commit', 'build', 'test', 'scan']
+const peaks = stages.map((stage, index) => {
+  const hash = createHash('sha256').update(stage).digest('hex')
+  return `<path d="${tracePath(hash)}" transform="translate(${index * COLUMN} 0) scale(2 1.9)" vector-effect="non-scaling-stroke"/>`
+})
+
 const shareImage = `<!doctype html><meta charset="utf-8"><style>
-  @font-face { font-family: Inter; src: url(data:font/woff2;base64,${inter}); font-weight: 400 650 }
+  @font-face { font-family: Atkinson; src: url(data:font/woff2;base64,${font}); font-weight: 200 800 }
   * { margin: 0; box-sizing: border-box }
-  body { width: 1200px; height: 630px; padding: 76px 80px; background: #0f172a; color: #f1f5f9; font-family: Inter; display: flex; flex-direction: column }
-  h1 { font-size: 136px; line-height: .95; font-weight: 620; letter-spacing: -.045em; margin-left: -6px }
-  h2 { margin-top: 30px; font-size: 42px; font-weight: 500; color: #22d3ee }
-  p { margin-top: 38px; font-size: 36px; line-height: 1.35; max-width: 900px; text-wrap: balance }
-  svg { margin-top: auto; display: block }
+  body { width: 1200px; height: 630px; padding: 60px 72px 0; background: #dde5df; color: #14201b; font-family: Atkinson; display: flex; flex-direction: column }
+  h1 { font-size: 112px; line-height: 1; font-weight: 800 }
+  h2 { margin-top: 8px; font-size: 40px; font-weight: 700 }
+  p { margin-top: 20px; font-size: 32px; line-height: 1.3; max-width: 1000px; text-wrap: balance }
+  svg { margin: auto -72px 0; display: block; background: #f8faf8 }
 </style><h1>${person.name}</h1><h2>${person.title}</h2><p>${hero.story}</p>
-<svg width="1040" height="44" fill="none" stroke-width="4" stroke-linecap="round">
-  <path d="M8 22H690" stroke="#06b6d4"/><path d="M750 22H1032" stroke="#475569"/>
-  <g fill="#06b6d4"><circle cx="10" cy="22" r="10"/><circle cx="180" cy="22" r="10"/><circle cx="350" cy="22" r="10"/><circle cx="520" cy="22" r="10"/></g>
-  <path d="M720 4v36M700 4h40M700 40h40" stroke="#f59e0b" stroke-width="6"/>
-  <g fill="#0f172a" stroke="#64748b"><circle cx="860" cy="22" r="10"/><circle cx="1028" cy="22" r="10"/></g>
+<svg width="1200" height="236" fill="none" stroke-width="4">
+  <g transform="translate(0 20)" stroke="#14201b">${peaks.join('')}</g>
+  <path d="M800 206H1200" stroke="#6f8278"/>
+  <path d="M800 22V218M778 22h44M778 218h44" stroke="#f2a900" stroke-width="10"/>
 </svg>`
 
 const browser = await chromium.launch()

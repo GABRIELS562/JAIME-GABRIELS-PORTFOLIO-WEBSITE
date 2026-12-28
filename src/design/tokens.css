@@ -1,60 +1,47 @@
 /* Every colour, type size, space and motion value on the site starts here.
-   `-text` variants exist where the base colour is too weak to read as text
-   (WCAG AA). tokens.test.ts checks those ratios. */
+   tokens.test.ts checks that text colours are readable (WCAG AA). */
 :root {
-  color-scheme: dark;
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --line: rgba(148, 163, 184, 0.2);
-  --line-strong: rgba(148, 163, 184, 0.45);
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --accent: #06b6d4;
-  --accent-bright: #22d3ee;
-  --accent-text: #22d3ee;
-  --on-accent: #0f172a;
-  --signal: #f59e0b; /* a gate, or a thing awaiting a human. Nothing else. */
-  --signal-text: #f59e0b;
-  --ok: #10b981;
-  --ok-text: #10b981;
-  --error: #ef4444;
-  --error-text: #f87171;
+  color-scheme: light;
+  --bg: #dde5df;
+  --surface: #f8faf8;
+  --line: #6f8278;
+  --text: #14201b;
+  --text-muted: #46564e;
+  --accent-text: #1d3fa8; /* something you can open */
+  --signal: #f2a900; /* a gate, or a thing awaiting a person. Nothing else. */
+  --signal-edge: #14201b;
+  --signal-text: #7a4700;
+  --on-signal: #14201b;
+  --ok-text: #0b6146;
+  --error-text: #a81c2b;
 
-  --radius: 6px;
-  --page: 70rem;
+  --page: 72rem;
   --gutter: clamp(1.25rem, 5vw, 3rem);
-  --section: clamp(3.5rem, 7vw, 6.5rem);
+  --section: clamp(4rem, 9vw, 8rem);
 
-  --size-name: clamp(3rem, 1.6rem + 6vw, 6rem);
-  --size-title: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
-  --size-story: clamp(1.125rem, 1.02rem + 0.55vw, 1.5rem);
-  --size-heading: clamp(1.875rem, 1.45rem + 1.9vw, 3rem);
-  --size-email: clamp(1.25rem, 0.8rem + 2.2vw, 2.25rem);
-  --size-numeral: clamp(2.5rem, 2rem + 2.2vw, 4rem);
-  --size-label: 0.75rem;
+  --size-name: clamp(2.625rem, 1.9rem + 2.8vw, 4.25rem);
+  --size-title: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --size-story: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
+  --size-heading: clamp(2rem, 1.55rem + 2vw, 3.25rem);
+  --size-lead: clamp(1.375rem, 1.1rem + 1.2vw, 2.125rem);
 
-  --duration-state: 150ms;
-  --duration-reveal: 300ms;
+  --duration-reveal: 350ms;
   --duration-draw: 600ms;
   --ease-entry: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f1f5f9;
-  --surface: #ffffff;
-  --line: rgba(15, 23, 42, 0.14);
-  --line-strong: rgba(15, 23, 42, 0.4);
-  --text: #0f172a;
-  --text-muted: #334155;
-  --accent: #0891b2;
-  --accent-bright: #0e7490;
-  --accent-text: #0e7490;
-  --on-accent: #ffffff;
-  --signal: #d97706;
-  --signal-text: #b45309;
-  --ok: #10b981;
-  --ok-text: #047857;
-  --error: #ef4444;
-  --error-text: #b91c1c;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #17211d;
+  --surface: #22302a;
+  --line: #71867b;
+  --text: #eaf0ec;
+  --text-muted: #a9bab1;
+  --accent-text: #a9bcff;
+  --signal: #f2a900;
+  --signal-edge: transparent;
+  --signal-text: #f2a900;
+  --on-signal: #14201b;
+  --ok-text: #7fd1ae;
+  --error-text: #ff9a9a;
 }

@@ -14,7 +14,7 @@ export function ButtonLink({ target, variant = 'secondary', download = false, ch
   if (target.status === 'todo') {
     if (!import.meta.env.DEV) return null
     return (
-      <span className={`${BUTTON_BASE} border-dashed border-line-strong px-5 font-medium text-muted`} title={`TODO: ${target.need}`}>
+      <span className={`${BUTTON_BASE} border-dashed border-current px-4 opacity-70`} title={`TODO: ${target.need}`}>
         {children}
       </span>
     )

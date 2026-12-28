@@ -5,7 +5,7 @@ import { Nav } from './Nav'
 
 beforeEach(() => {
   localStorage.clear()
-  document.documentElement.dataset.theme = 'dark'
+  document.documentElement.dataset.theme = 'light'
 })
 
 test('the menu opens, and Escape closes it and returns focus to its button', async () => {
@@ -27,9 +27,9 @@ test('the theme toggle switches the theme, remembers it and renames itself', asy
   const user = userEvent.setup()
   render(<Nav />)
 
-  await user.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+  await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
 
-  expect(document.documentElement.dataset.theme).toBe('light')
-  expect(localStorage.getItem('theme')).toBe('light')
-  expect(await screen.findByRole('button', { name: 'Switch to dark theme' })).toBeTruthy()
+  expect(document.documentElement.dataset.theme).toBe('dark')
+  expect(localStorage.getItem('theme')).toBe('dark')
+  expect(await screen.findByRole('button', { name: 'Switch to light theme' })).toBeTruthy()
 })

@@ -1,21 +1,24 @@
 /* Content is visible by default. RevealOnScroll marks what is still below the
    fold as "pending", so nothing is hidden without JavaScript, in print, or
    under reduced motion. */
-.diagram path { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
-.diagram .flow { stroke: var(--accent); stroke-width: 2; }
-.diagram rect { fill: var(--bg); stroke: var(--line-strong); }
-.diagram text { fill: var(--text); font-size: 15px; font-weight: 500; }
-.diagram .note { fill: var(--text-muted); font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
-.diagram .barrier { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; }
-.diagram [data-active] rect { stroke: var(--accent-bright); stroke-width: 2; }
+.diagram path { fill: none; stroke: var(--text); stroke-width: 2; }
+.diagram .flow { stroke: var(--text); }
+.diagram rect { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.diagram text { fill: var(--text); font-size: 17px; font-weight: 700; }
+.diagram .note { fill: var(--text-muted); font-size: 14px; font-weight: 400; }
+.diagram .barrier { stroke: var(--signal); stroke-width: 5; }
+.diagram .barrier-edge { stroke: var(--signal-edge); stroke-width: 8; stroke-linecap: square; }
 
-.tiles rect { fill: var(--accent); }
-.career-bar rect[data-part='0'] { fill: var(--text-muted); }
-.career-bar rect[data-part='1'] { fill: var(--accent); opacity: 0.55; }
-.career-bar rect[data-part='2'] { fill: var(--accent-bright); }
-.career-key[data-part='0'] { background: var(--text-muted); }
-.career-key[data-part='1'] { background: var(--accent); opacity: 0.55; }
-.career-key[data-part='2'] { background: var(--accent-bright); }
+.career rect[data-part='0'] { fill: var(--text); }
+.career rect[data-part='1'] { fill: var(--text-muted); }
+.career rect[data-part='2'] { fill: var(--accent-text); }
+.career path { fill: none; stroke: var(--text); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.career-key[data-part='0'] { background: var(--text); }
+.career-key[data-part='1'] { background: var(--text-muted); }
+.career-key[data-part='2'] { background: var(--accent-text); }
+
+.alarms rect { fill: none; stroke: var(--text); stroke-width: 2; }
+.alarms .fired { fill: var(--text); }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal] {
@@ -25,11 +28,11 @@
   }
   [data-reveal='pending'] { opacity: 0; transform: translateY(12px); }
 
-  .career-bar {
+  .career {
     transform-origin: left;
     transition: transform calc(2 * var(--duration-draw)) var(--ease-entry);
   }
-  .career-bar[data-reveal='pending'] { opacity: 1; transform: scaleX(0); }
+  .career[data-reveal='pending'] { opacity: 1; transform: scaleX(0); }
 
   .diagram .flow { transition: opacity var(--duration-reveal) var(--ease-entry); }
   .diagram[data-reveal='pending'] .flow { opacity: 0; }
