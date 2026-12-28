@@ -15,19 +15,33 @@ async function openAtGate(page: Page) {
 }
 
 test.describe('first screen', () => {
-  test('on a small phone the name, title, story and buttons fit', async ({ page }) => {
+  test('on a small phone the name, title, story, facts and button fit', async ({ page }) => {
     await page.setViewportSize(PHONE)
     await page.goto('/')
     const hero = page.locator('#top')
     for (const item of [
       hero.getByRole('heading', { name: 'Jaime Gabriels' }),
       hero.getByText('DevOps Engineer', { exact: true }),
-      hero.getByText(/^16 years in an audited/),
-      hero.getByRole('link', { name: 'GitHub' }),
+      hero.getByText(/^I run CI\/CD/),
+      hero.getByText('Open to relocation'),
+      hero.getByRole('link', { name: 'Email me' }),
     ]) {
       await expect(item).toBeInViewport({ ratio: 1 })
     }
   })
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`the approve button is on the first screen at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: 'Approve release' })).toBeInViewport({ ratio: 1 })
+    })
+  }
 
   for (const width of WIDTHS) {
     test(`no sideways scroll, console errors or external requests at ${width}px`, async ({ page, baseURL }) => {
@@ -46,11 +60,12 @@ test.describe('chain of custody', () => {
     const problems = watch(page, baseURL)
     await openAtGate(page)
     const table = page.getByRole('table', { name: 'Release ledger' })
-    await expect(table.getByRole('row')).toHaveCount(5)
+    const written = table.locator('tbody tr:not([data-pending])')
+    await expect(written).toHaveCount(4)
 
     await page.getByRole('button', { name: 'Approve release' }).click()
     await expect(table.getByText('approved by visitor')).toBeVisible()
-    await expect(table.getByRole('row')).toHaveCount(8)
+    await expect(written).toHaveCount(7)
 
     await page.getByRole('button', { name: 'Verify chain' }).click()
     await expect(page.getByText('The chain is intact.')).toBeVisible()
@@ -62,13 +77,13 @@ test.describe('chain of custody', () => {
     expect(problems).toEqual([])
   })
 
-  test('works from the keyboard, and rejecting rolls back', async ({ page }) => {
+  test('works from the keyboard, and rejecting stops the release', async ({ page }) => {
     await openAtGate(page)
-    await page.getByRole('button', { name: 'Tamper with a record' }).focus()
+    await page.getByRole('button', { name: 'Approve release' }).focus()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Reject' })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('table').getByText('last good release restored')).toBeVisible()
+    await expect(page.getByRole('table').getByText('production unchanged')).toBeVisible()
   })
 
   test('the animated run takes about six seconds and never approves itself', async ({ page }) => {
@@ -76,9 +91,9 @@ test.describe('chain of custody', () => {
     await page.goto('/')
     const approve = page.getByRole('button', { name: 'Approve release' })
     await approve.waitFor({ timeout: 9000 })
-    await expect(page.getByText('Nothing ships without a named approval.')).toBeVisible({ timeout: 12_000 })
+    await expect(page.getByText('Still waiting. It never approves itself.')).toBeVisible({ timeout: 12_000 })
     await expect(approve).toBeVisible()
-    await expect(page.getByRole('table').getByText('Deploy')).toHaveCount(0)
+    await expect(page.getByRole('row', { name: 'Deploy waiting' })).toBeVisible()
   })
 
   test('double-clicking Run again does not approve the new release', async ({ page }) => {
@@ -90,15 +105,17 @@ test.describe('chain of custody', () => {
     await expect(page.getByRole('table').getByText('approved by visitor')).toHaveCount(0)
   })
 
-  test('the page does not move while the run plays', async ({ page }) => {
-    await page.setViewportSize(PHONE)
-    await openAtGate(page)
-    const heightOf = () => page.locator('.chain').evaluate((chain) => chain.getBoundingClientRect().height)
-    const atGate = await heightOf()
-    await page.getByRole('button', { name: 'Approve release' }).click()
-    await page.getByRole('button', { name: 'Run again' }).waitFor()
-    expect(Math.abs((await heightOf()) - atGate)).toBeLessThanOrEqual(1)
-  })
+  for (const decision of ['Approve release', 'Reject']) {
+    test(`the page does not move after ${decision}`, async ({ page }) => {
+      await page.setViewportSize(PHONE)
+      await openAtGate(page)
+      const heightOf = () => page.locator('.chain').evaluate((chain) => chain.getBoundingClientRect().height)
+      const atGate = await heightOf()
+      await page.getByRole('button', { name: decision }).click()
+      await page.getByRole('button', { name: 'Run again' }).waitFor()
+      expect(Math.abs((await heightOf()) - atGate)).toBeLessThanOrEqual(1)
+    })
+  }
 })
 
 test.describe('themes and accessibility', () => {
@@ -119,34 +136,30 @@ test.describe('themes and accessibility', () => {
     await page.getByRole('button', { name: 'Switch to light theme' }).click()
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('meta[name=theme-color][media=all]')).toHaveAttribute('data-for', 'light')
   })
 })
 
-test.describe('proof strip', () => {
-  const firstNumber = (page: Page) => page.locator('#proof li').first().locator('[aria-hidden]')
+test('on a phone the record opens on request, after a decision', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await openAtGate(page)
+  await expect(page.getByRole('table')).toBeHidden()
+  await page.getByRole('button', { name: 'Reject' }).click()
+  await page.getByRole('button', { name: 'See the record' }).click()
+  await expect(page.getByRole('table').getByText('rejected by visitor')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Verify chain' })).toBeVisible()
+})
 
-  test('numbers wait at zero, then count up to their real values', async ({ page }) => {
-    await page.setViewportSize(PHONE)
-    await page.goto('/')
-    await expect(firstNumber(page)).toHaveText('0')
-    await page.locator('#proof li').first().scrollIntoViewIfNeeded()
-    await expect(firstNumber(page)).toHaveText('40')
-  })
-
-  test('printing before scrolling shows the real numbers', async ({ page }) => {
-    await page.setViewportSize(PHONE)
-    await page.goto('/')
-    await expect(firstNumber(page)).toHaveText('0')
-    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
-    await expect(firstNumber(page)).toHaveText('40')
-  })
-
-  test('under reduced motion the numbers never move', async ({ page }) => {
-    await page.setViewportSize(PHONE)
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/', { waitUntil: 'networkidle' })
-    await expect(firstNumber(page)).toHaveText('40')
-  })
+test('opening a decision closes the last one and outlines its box', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const project = page.getByRole('article', { name: 'Calibration drift detection' })
+  const outlined = project.locator('.diagram:visible [data-active]')
+  await expect(outlined).toContainText('Production')
+  await project.getByText('Retraining makes a candidate').click()
+  await expect(outlined).toHaveCount(1)
+  await expect(outlined).toContainText('Candidate')
+  await expect(project.locator('details[open]')).toHaveCount(1)
 })
 
 test('every link on the page leads somewhere', async ({ page, request }) => {
@@ -162,14 +175,18 @@ test('every link on the page leads somewhere', async ({ page, request }) => {
 test('scrolling reveals every section', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[data-reveal=pending]').first()).toBeAttached()
-  for (const element of await page.locator('[data-reveal]:visible').all()) await element.scrollIntoViewIfNeeded()
-  await expect(page.locator('[data-reveal=pending]:visible')).toHaveCount(0)
+  // Hidden drawings are the other screen size's copy. A pending career bar has no width,
+  // so Playwright calls it hidden too: it is checked by its attribute.
+  for (const element of await page.locator('[data-reveal]:visible, .career-bar').all()) {
+    await element.evaluate((node) => node.scrollIntoView({ block: 'center' }))
+    await expect(element).toHaveAttribute('data-reveal', 'shown')
+  }
 })
 
-test('no todo or draft text reaches the built files', () => {
+test('no todo text reaches the built files', () => {
   const source = readFileSync('src/content.ts', 'utf8')
-  const unfinished = [...source.matchAll(/\b(?:todo|draft)\(\s*'([^']+)'/g)].map(([, text = '']) => text)
-  expect(unfinished.length).toBe((source.match(/: (?:todo|draft)\(/g) ?? []).length)
+  const unfinished = [...source.matchAll(/\btodo\(\s*'([^']+)'/g)].map(([, text = '']) => text)
+  expect(unfinished.length).toBe((source.match(/: todo\(/g) ?? []).length)
 
   const built = readdirSync('dist', { recursive: true, encoding: 'utf8' })
     .filter((file) => /\.(html|js)$/.test(file))
@@ -193,8 +210,7 @@ test.describe('without JavaScript', () => {
     await page.setViewportSize(PHONE)
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Jaime Gabriels' })).toBeVisible()
-    await expect(page.locator('#proof li').first()).toContainText('40')
-    await expect(page.getByRole('link', { name: 'Experience' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Background' })).toBeVisible()
     await expect(page.getByText('This demonstration needs JavaScript.')).toBeVisible()
     await expect(page.getByRole('button')).toHaveCount(0)
   })
