@@ -1,0 +1,60 @@
+/* Every colour, type size, space and motion value on the site starts here.
+   `-text` variants exist where the base colour is too weak to read as text
+   (WCAG AA). tokens.test.ts checks those ratios. */
+:root {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --line: rgba(148, 163, 184, 0.2);
+  --line-strong: rgba(148, 163, 184, 0.45);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b; /* decoration only, never text */
+  --accent: #06b6d4;
+  --accent-bright: #22d3ee;
+  --accent-text: #22d3ee;
+  --on-accent: #0f172a;
+  --signal: #f59e0b; /* a gate, or a thing awaiting a human. Nothing else. */
+  --signal-text: #f59e0b;
+  --ok: #10b981;
+  --ok-text: #10b981;
+  --error: #ef4444;
+  --error-text: #f87171;
+
+  --radius: 6px;
+  --page: 70rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --section: clamp(4rem, 10vw, 8rem);
+
+  --size-name: clamp(3rem, 1.2rem + 8vw, 7.5rem);
+  --size-title: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+  --size-story: clamp(1.125rem, 1.02rem + 0.55vw, 1.5rem);
+  --size-numeral: clamp(2.5rem, 2rem + 2.2vw, 4rem);
+  --size-label: 0.75rem;
+
+  --duration-state: 150ms;
+  --duration-reveal: 300ms;
+  --duration-draw: 600ms;
+  --ease-entry: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --line: rgba(15, 23, 42, 0.14);
+  --line-strong: rgba(15, 23, 42, 0.4);
+  --text: #0f172a;
+  --text-muted: #334155;
+  --text-dim: #64748b;
+  --accent: #0891b2;
+  --accent-bright: #0e7490;
+  --accent-text: #0e7490;
+  --on-accent: #ffffff;
+  --signal: #d97706;
+  --signal-text: #b45309;
+  --ok: #10b981;
+  --ok-text: #047857;
+  --error: #ef4444;
+  --error-text: #b91c1c;
+}
