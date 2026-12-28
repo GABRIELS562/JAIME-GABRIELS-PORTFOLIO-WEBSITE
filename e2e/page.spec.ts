@@ -59,21 +59,29 @@ test.describe('chain of custody', () => {
   test('approve, verify, tamper, and see verification fail', async ({ page, baseURL }) => {
     const problems = watch(page, baseURL)
     await openAtGate(page)
-    const table = page.getByRole('table', { name: 'Release ledger' })
-    const written = table.locator('tbody tr:not([data-pending])')
+    const table = page.locator('table')
+    const written = table.locator('tbody tr')
+    await expect(table).toBeHidden()
     await expect(written).toHaveCount(4)
 
     await page.getByRole('button', { name: 'Approve release' }).click()
+    await page.getByRole('button', { name: 'See the record' }).click()
     await expect(table.getByText('approved by visitor')).toBeVisible()
     await expect(written).toHaveCount(7)
 
-    await page.getByRole('button', { name: 'Verify chain' }).click()
-    await expect(page.getByText('The chain is intact.')).toBeVisible()
+    await page.getByRole('button', { name: 'Verify it' }).click()
+    await expect(page.getByText('Every record matches.')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Tamper with a record' }).click()
+    await page.getByRole('button', { name: 'Tamper with it' }).click()
     await expect(table.getByText('skipped')).toBeVisible()
-    await page.getByRole('button', { name: 'Verify chain' }).click()
-    await expect(page.getByText('The chain is broken from record 4.')).toBeVisible()
+    await page.getByRole('button', { name: 'Verify it' }).click()
+    await expect(page.getByText('No match from record 4 onwards.')).toBeVisible()
+    await expect(page.locator('.recomputed:not([data-match])')).toHaveCount(4)
+    // The mismatch must be visible, not only labelled: each pair of drawings differs or agrees.
+    const pairs = await page.locator('.peaks').evaluateAll((all) =>
+      all.map((svg) => svg.querySelector('.recorded')?.getAttribute('d') === svg.querySelector('.recomputed')?.getAttribute('d')),
+    )
+    expect(pairs).toEqual([true, true, true, false, false, false, false])
     expect(problems).toEqual([])
   })
 
@@ -83,7 +91,7 @@ test.describe('chain of custody', () => {
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Reject' })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('table').getByText('production unchanged')).toBeVisible()
+    await expect(page.getByText('Stopped. Production is unchanged.')).toBeVisible()
   })
 
   test('the animated run takes about six seconds and never approves itself', async ({ page }) => {
@@ -93,7 +101,7 @@ test.describe('chain of custody', () => {
     await approve.waitFor({ timeout: 9000 })
     await expect(page.getByText('Still waiting. It never approves itself.')).toBeVisible({ timeout: 12_000 })
     await expect(approve).toBeVisible()
-    await expect(page.getByRole('row', { name: 'Deploy waiting' })).toBeVisible()
+    await expect(page.getByRole('listitem').filter({ hasText: 'Deploy' })).toContainText('waiting')
   })
 
   test('double-clicking Run again does not approve the new release', async ({ page }) => {
@@ -102,7 +110,7 @@ test.describe('chain of custody', () => {
     await expect(page.getByRole('button', { name: 'Run again' })).toBeVisible()
     await page.getByRole('button', { name: 'Run again' }).dblclick()
     await expect(page.getByRole('button', { name: 'Approve release' })).toBeVisible()
-    await expect(page.getByRole('table').getByText('approved by visitor')).toHaveCount(0)
+    await expect(page.locator('table').getByText('approved by visitor')).toHaveCount(0)
   })
 
   for (const decision of ['Approve release', 'Reject']) {
@@ -119,47 +127,31 @@ test.describe('chain of custody', () => {
 })
 
 test.describe('themes and accessibility', () => {
-  for (const colorScheme of ['dark', 'light'] as const) {
-    test(`${colorScheme} theme follows the system and passes axe`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme })
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the ${theme} theme passes axe at the gate and after a failed check`, async ({ page }) => {
+      await page.addInitScript((chosen) => localStorage.setItem('theme', chosen), theme)
       await openAtGate(page)
-      await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
-      for (const summary of await page.locator('summary').all()) await summary.click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+      await page.getByRole('button', { name: 'Approve release' }).click()
+      await page.getByRole('button', { name: 'See the record' }).click()
+      await page.getByRole('button', { name: 'Tamper with it' }).click()
+      await page.getByRole('button', { name: 'Verify it' }).click()
+      await page.getByText('No match from record 4 onwards.').waitFor()
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations).toEqual([])
     })
   }
 
-  test('a chosen theme survives a reload', async ({ page }) => {
+  test('the page starts light, and a chosen theme survives a reload', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.goto('/')
-    await page.getByRole('button', { name: 'Switch to light theme' }).click()
-    await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await expect(page.locator('meta[name=theme-color][media=all]')).toHaveAttribute('data-for', 'light')
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect(page.locator('meta[name=theme-color][media=all]')).toHaveAttribute('data-for', 'dark')
   })
-})
-
-test('on a phone the record opens on request, after a decision', async ({ page }) => {
-  await page.setViewportSize(PHONE)
-  await openAtGate(page)
-  await expect(page.getByRole('table')).toBeHidden()
-  await page.getByRole('button', { name: 'Reject' }).click()
-  await page.getByRole('button', { name: 'See the record' }).click()
-  await expect(page.getByRole('table').getByText('rejected by visitor')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Verify chain' })).toBeVisible()
-})
-
-test('opening a decision closes the last one and outlines its box', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/')
-  const project = page.getByRole('article', { name: 'Calibration drift detection' })
-  const outlined = project.locator('.diagram:visible [data-active]')
-  await expect(outlined).toContainText('Production')
-  await project.getByText('Retraining makes a candidate').click()
-  await expect(outlined).toHaveCount(1)
-  await expect(outlined).toContainText('Candidate')
-  await expect(project.locator('details[open]')).toHaveCount(1)
 })
 
 test('every link on the page leads somewhere', async ({ page, request }) => {
@@ -177,7 +169,7 @@ test('scrolling reveals every section', async ({ page }) => {
   await expect(page.locator('[data-reveal=pending]').first()).toBeAttached()
   // Hidden drawings are the other screen size's copy. A pending career bar has no width,
   // so Playwright calls it hidden too: it is checked by its attribute.
-  for (const element of await page.locator('[data-reveal]:visible, .career-bar').all()) {
+  for (const element of await page.locator('[data-reveal]:visible, .career').all()) {
     await element.evaluate((node) => node.scrollIntoView({ block: 'center' }))
     await expect(element).toHaveAttribute('data-reveal', 'shown')
   }
@@ -210,7 +202,7 @@ test.describe('without JavaScript', () => {
     await page.setViewportSize(PHONE)
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Jaime Gabriels' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Background' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'What went wrong' })).toBeVisible()
     await expect(page.getByText('This demonstration needs JavaScript.')).toBeVisible()
     await expect(page.getByRole('button')).toHaveCount(0)
   })
