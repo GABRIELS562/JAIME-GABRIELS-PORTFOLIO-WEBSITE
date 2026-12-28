@@ -1,18 +1,10 @@
 import type { ReactNode } from 'react'
 import type { MaybeSupplied } from '../content'
-
-type Variant = 'primary' | 'secondary'
-
-const BASE = 'inline-flex min-h-11 items-center justify-center rounded-ui border px-5 text-base font-medium whitespace-nowrap transition-colors duration-150'
-
-const VARIANTS: Record<Variant, string> = {
-  primary: 'border-transparent bg-accent-text text-on-accent hover:bg-text hover:text-bg',
-  secondary: 'border-line-strong text-text hover:border-text',
-}
+import { BUTTON_BASE, BUTTON_VARIANTS, type ButtonVariant } from './buttonStyles'
 
 type ButtonLinkProps = {
   target: MaybeSupplied
-  variant?: Variant
+  variant?: ButtonVariant
   download?: boolean
   children: ReactNode
 }
@@ -22,13 +14,13 @@ export function ButtonLink({ target, variant = 'secondary', download = false, ch
   if (target.status === 'todo') {
     if (!import.meta.env.DEV) return null
     return (
-      <span className={`${BASE} border-dashed border-line-strong text-muted`} title={`TODO: ${target.need}`}>
+      <span className={`${BUTTON_BASE} border-dashed border-line-strong px-5 font-medium text-muted`} title={`TODO: ${target.need}`}>
         {children}
       </span>
     )
   }
   return (
-    <a href={target.value} download={download} className={`${BASE} ${VARIANTS[variant]}`}>
+    <a href={target.value} download={download} className={`${BUTTON_BASE} ${BUTTON_VARIANTS[variant]}`}>
       {children}
     </a>
   )
