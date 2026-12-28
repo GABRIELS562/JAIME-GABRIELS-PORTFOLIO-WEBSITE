@@ -1,64 +1,66 @@
 import { content } from '../content'
-import { stageStatus, STAGES, type Stage, type State } from './machine'
+import { stageStatus, STAGES, type State } from './machine'
 
-const ROW = 44
-const LINE_X = 40
-const LABEL_X = 72
-const WIDTH = 280
-const HEIGHT = ROW * STAGES.length
-const GATE_INDEX = STAGES.indexOf('gate')
+type Layout = 'wide' | 'narrow'
 
-const centre = (index: number): number => index * ROW + ROW / 2
+/** `gap` is repeated as --gap in chain.css, which moves the marker. */
+const SIZES = {
+  wide: { gap: 92, start: 44, height: 92, line: 30 },
+  narrow: { gap: 44, start: 14, height: 52, line: 26 },
+} as const
+const LABEL_DROP = 40
+const GATE_REACH = 17
 
-function Gate({ y }: { y: number }) {
-  return (
-    <g className="gate">
-      <path d={`M${LINE_X - 20} ${y - 9}v18M${LINE_X + 20} ${y - 9}v18`} />
-      <path className="gate-arm" d={`M${LINE_X - 20} ${y}h40`} />
-    </g>
-  )
-}
-
-/** The pipeline drawing. The ledger table and live region carry the same facts as text. */
-export function Pipeline({ state }: { state: State }) {
+function Track({ state, layout, className }: { state: State; layout: Layout; className: string }) {
   const { stages, statuses, pipelineLabel } = content.chain
-  const status = (stage: Stage) => stageStatus(state, stage)
+  const { gap, start, height, line } = SIZES[layout]
+  const length = gap * (STAGES.length - 1)
+  const width = length + 2 * start
 
   return (
     <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      width={WIDTH}
-      height={HEIGHT}
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
       role="img"
-      aria-label={`${pipelineLabel}: ${STAGES.map((stage) => `${stages[stage]} ${statuses[status(stage)]}`).join(', ')}`}
-      className="pipeline max-w-full"
+      aria-label={`${pipelineLabel}: ${STAGES.map((stage) => `${stages[stage]} ${statuses[stageStatus(state, stage)]}`).join(', ')}`}
+      className={`pipeline pipeline-${layout} h-auto max-w-full ${className}`}
       data-phase={state.phase}
       data-step={state.position}
     >
-      <path className="track" d={`M${LINE_X} ${centre(0)}V${centre(STAGES.length - 1)}`} />
-      <rect
-        className="progress"
-        x={LINE_X - 1}
-        y={centre(0)}
-        width="2"
-        height={centre(STAGES.length - 1) - centre(0)}
-      />
-      <path
-        className="rollback"
-        d={`M${LINE_X - 24} ${centre(GATE_INDEX)}H10V${centre(0)}H${LINE_X - 12}m-6 -5l6 5l-6 5`}
-      />
-      {STAGES.map((stage, index) => (
-        <g key={stage} className="stage" data-status={status(stage)}>
-          {stage === 'gate' ? <Gate y={centre(index)} /> : <circle cx={LINE_X} cy={centre(index)} r="6" />}
-          <text x={LABEL_X} y={centre(index)} dominantBaseline="central">
-            {stages[stage]}
-          </text>
-          <text x={WIDTH} y={centre(index)} dominantBaseline="central" textAnchor="end" className="stage-status">
-            {statuses[status(stage)]}
-          </text>
-        </g>
-      ))}
-      <circle className="traveller" cx={LINE_X} cy={centre(0)} r="4" />
+      <path className="track" d={`M${start} ${line}h${length}`} />
+      <rect className="progress" x={start} y={line - 1} width={length} height="2" />
+      {STAGES.map((stage, index) => {
+        const x = start + index * gap
+        return (
+          <g key={stage} className="stage" data-status={stageStatus(state, stage)}>
+            {stage === 'gate' ? (
+              <g className="gate">
+                <path d={`M${x - 8} ${line - GATE_REACH}h16M${x - 8} ${line + GATE_REACH}h16`} />
+                <path className="gate-arm" d={`M${x} ${line - GATE_REACH}v${2 * GATE_REACH}`} />
+              </g>
+            ) : (
+              <circle cx={x} cy={line} r="6" />
+            )}
+            {layout === 'wide' && (
+              <text x={x} y={line + LABEL_DROP} textAnchor="middle">
+                {stages[stage]}
+              </text>
+            )}
+          </g>
+        )
+      })}
+      <circle className="traveller" cx={start} cy={line} r="4" />
     </svg>
+  )
+}
+
+/** The pipeline drawing. The status line and the ledger carry the same facts as text. */
+export function Pipeline({ state }: { state: State }) {
+  return (
+    <>
+      <Track state={state} layout="wide" className="max-md:hidden" />
+      <Track state={state} layout="narrow" className="md:hidden" />
+    </>
   )
 }

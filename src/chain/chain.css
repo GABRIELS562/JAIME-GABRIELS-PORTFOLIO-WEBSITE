@@ -1,15 +1,8 @@
 /* Positions come from data attributes, not inline styles, so the prerendered
    page needs no exception in the Content-Security-Policy. */
-.chain {
-  --row: 44px;
-  --ledger-rows: 7;
-}
-.pipeline {
-  --step: 0;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  overflow: visible;
-}
+.pipeline { --step: 0; font-size: 13px; overflow: visible; }
+.pipeline-wide { --gap: 92px; }
+.pipeline-narrow { --gap: 44px; }
 .pipeline[data-step='1'] { --step: 1; }
 .pipeline[data-step='2'] { --step: 2; }
 .pipeline[data-step='3'] { --step: 3; }
@@ -22,58 +15,45 @@
 .pipeline .progress {
   fill: var(--accent);
   transform-box: fill-box;
-  transform-origin: top;
-  transform: scaleY(calc(var(--step) / 6));
+  transform-origin: left;
+  transform: scaleX(calc(var(--step) / 6));
 }
 .pipeline .traveller {
   fill: var(--accent-bright);
-  transform: translateY(calc(var(--step) * var(--row)));
+  transform: translateX(calc(var(--step) * var(--gap)));
 }
 /* Stops in front of the closed barrier, not on it. */
-.pipeline[data-phase='awaiting'] .traveller { transform: translateY(calc(var(--step) * var(--row) - 14px)); }
-.pipeline[data-phase='idle'] .traveller,
-.pipeline[data-phase='released'] .traveller { opacity: 0; }
+.pipeline:is([data-phase='awaiting'], [data-phase='stopping'], [data-phase='stopped']) .traveller {
+  transform: translateX(calc(var(--step) * var(--gap) - 12px));
+}
+.pipeline:is([data-phase='idle'], [data-phase='released']) .traveller { opacity: 0; }
 
 .stage text { fill: var(--text-muted); }
-.stage .stage-status { font-family: var(--font-mono); font-size: 12px; }
 .stage circle { fill: var(--surface); stroke: var(--text-muted); stroke-width: 2; }
-.stage[data-status='running'] text,
-.stage[data-status='done'] text { fill: var(--text); }
+.stage:is([data-status='running'], [data-status='done']) text { fill: var(--text); }
 .stage[data-status='running'] circle { stroke: var(--accent-bright); }
 .stage[data-status='done'] circle { fill: var(--accent); stroke: var(--accent); }
-.stage[data-status='done'] .stage-status { fill: var(--text-muted); }
-
-.gate path { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; }
-.gate-arm { transform-box: fill-box; transform-origin: left center; }
-.stage[data-status='awaiting'] text { fill: var(--signal-text); }
-.stage[data-status='done'] .gate-arm { transform: rotate(-78deg); }
+.stage[data-status='awaiting'] text { fill: var(--signal-text); font-weight: 600; }
 .stage[data-status='rejected'] text { fill: var(--error-text); }
 
-.pipeline .rollback { stroke: var(--error); opacity: 0; }
-.pipeline[data-phase='rollingBack'] .rollback,
-.pipeline[data-phase='rolledBack'] .rollback { opacity: 1; }
+.gate path { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; }
+.gate-arm { transform-box: fill-box; transform-origin: center bottom; }
+.stage[data-status='done'] .gate-arm { transform: rotate(78deg); }
 
-/* Room for a full run is kept from the start, so rows never move the page. */
 .ledger { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13px; }
-.ledger th { height: 36px; text-align: left; font-weight: 400; color: var(--text-muted); }
-.ledger td { height: var(--row); border-top: 1px solid var(--line); white-space: nowrap; }
-.ledger-sheet { min-height: calc(36px + var(--ledger-rows) * var(--row) + 1.5rem); }
-@media (min-width: 640px) {
-  .ledger { table-layout: fixed; }
-  .ledger th:nth-child(1) { width: 14%; }
-  .ledger th:nth-child(2) { width: 19%; }
-  .ledger th:nth-child(3) { width: 33%; }
-  .ledger th:nth-child(4) { width: 16%; }
-}
+.ledger :is(th, td) { height: 36px; text-align: left; font-weight: 400; white-space: nowrap; }
+.ledger th { color: var(--text-muted); }
+.ledger td { border-top: 1px solid var(--line); }
+.ledger tr[data-pending] { color: var(--text-muted); }
 .cell-time, .cell-prev { color: var(--text-muted); }
-.cell-stage { font-family: var(--font-sans); font-size: 15px; }
+.cell-stage { font-family: var(--font-sans); font-size: 14px; }
 .cell-prev { position: relative; }
 .ledger .link {
   position: absolute;
-  top: calc(var(--row) / -2);
+  top: -18px;
   right: 0;
   width: 24px;
-  height: var(--row);
+  height: 36px;
   overflow: visible;
   fill: none;
   stroke: var(--accent);
@@ -83,8 +63,17 @@
 /* The first broken record is the one whose text was changed. */
 .ledger tr[data-valid='true'] + tr[data-valid='false'] .cell-result { color: var(--error-text); }
 
-@media (max-width: 639px) {
-  .chain .ledger-sheet { min-height: calc(var(--ledger-rows) * 56px + 1rem); }
+@media (min-width: 768px) {
+  /* Seven rows and a header, so a stopped run leaves the panel the same size. */
+  .ledger { table-layout: fixed; }
+  .chain :has(> .ledger) { min-height: calc(8 * 36px + 0.5rem); }
+  .ledger th:nth-child(1) { width: 13%; }
+  .ledger th:nth-child(2) { width: 20%; }
+  .ledger th:nth-child(3) { width: 31%; }
+  .ledger th:nth-child(4) { width: 17%; }
+}
+
+@media (max-width: 767px) {
   .ledger, .ledger tbody { display: block; }
   .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ledger tbody tr {
@@ -92,26 +81,29 @@
     grid-template-columns: 1fr auto auto;
     align-content: center;
     column-gap: 1.75rem;
-    height: 56px;
+    height: 52px;
     border-top: 1px solid var(--line);
   }
   .ledger tbody tr:first-child { border-top: 0; }
-  .ledger td { height: auto; border: 0; }
+  .ledger td { height: auto; border: 0; line-height: 1.55; }
   .cell-stage { order: 1; }
   /* A long result covers the link behind it instead of being crossed by it. */
-  .ledger td.cell-result { position: relative; z-index: 1; order: 2; grid-column: 2 / -1; justify-self: end; align-self: center; padding-left: 8px; background: var(--surface); }
+  .ledger td.cell-result { position: relative; z-index: 1; order: 2; grid-column: 2 / -1; justify-self: end; padding-left: 8px; background: var(--surface); }
   .cell-time { order: 3; }
   .cell-prev { order: 4; }
   .cell-hash { order: 5; }
-  .ledger .link { top: -34px; right: -26px; height: 44px; }
+  .ledger .link { top: -22px; right: -26px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pipeline :is(.progress, .traveller, .gate-arm) { transition: transform var(--duration-draw) var(--ease-entry); }
-  .pipeline :is(.rollback, .traveller) { transition: opacity var(--duration-draw) var(--ease-entry), transform var(--duration-draw) var(--ease-entry); }
-  .ledger tbody tr { animation: record-in var(--duration-reveal) var(--ease-entry); }
+  .pipeline :is(.progress, .traveller, .gate-arm) {
+    transition:
+      transform var(--duration-draw) var(--ease-entry),
+      opacity var(--duration-draw) var(--ease-entry);
+  }
+  .ledger tr:not([data-pending]) { animation: record-in var(--duration-reveal) var(--ease-entry); }
   @keyframes record-in {
-    from { opacity: 0; transform: translateY(-8px); }
+    from { opacity: 0; transform: translateY(-6px); }
   }
 }
 @media (prefers-reduced-motion: reduce) {

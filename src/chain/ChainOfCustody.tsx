@@ -1,27 +1,32 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { content } from '../content'
 import './chain.css'
 import { Ledger } from './Ledger'
-import { STAGES, type State } from './machine'
+import { isOver, STAGES, type State } from './machine'
 import { Pipeline } from './Pipeline'
 import { useRelease } from './useRelease'
+
+const RECORD_ID = 'release-record'
 
 function describe({ phase, position }: State): string {
   const { messages, stages } = content.chain
   const stage = STAGES[position]
-  if ((phase === 'running' || phase === 'releasing') && stage) return `${stages[stage]} ${messages.running}`
-  return messages[phase === 'running' || phase === 'releasing' ? 'idle' : phase]
+  if (phase === 'running' || phase === 'releasing') return stage ? `${stages[stage]} ${messages.running}` : ''
+  return messages[phase]
 }
 
 export function ChainOfCustody() {
   const panel = useRef<HTMLDivElement>(null)
   const status = useRef<HTMLParagraphElement>(null)
+  const recordStatus = useRef<HTMLParagraphElement>(null)
   const release = useRelease(panel)
   const { state, records, checks, canInspect, isTampered } = release
   const { buttons, heading, note, messages, verified, noScript } = content.chain
+  // Phones only: the ledger stays closed until the visitor asks for it.
+  const [isRecordOpen, setIsRecordOpen] = useState(false)
   const isAwaiting = state.phase === 'awaiting'
-  const isOver = state.phase === 'released' || state.phase === 'rolledBack'
+  const isFinished = isOver(state.phase)
 
   // The pressed button disappears, so focus moves to the line that says what happened.
   const focusStatus = () => status.current?.focus({ preventScroll: true })
@@ -33,51 +38,74 @@ export function ChainOfCustody() {
     release.reject()
     focusStatus()
   }
+  const tamper = () => {
+    release.tamperWithRecord()
+    recordStatus.current?.focus({ preventScroll: true })
+  }
   const runAgain = () => {
     release.runAgain()
+    setIsRecordOpen(false)
     focusStatus()
   }
   const firstBroken = checks?.indexOf(false) ?? -1
   const verdict = checks && (firstBroken === -1 ? verified.intact : `${verified.broken} ${firstBroken + 1}.`)
 
   return (
-    <div ref={panel} role="group" aria-labelledby="chain-heading" className="chain rounded-ui border border-line bg-surface">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line px-4 py-3 md:px-6">
-        <h2 id="chain-heading" className="label">{heading}</h2>
+    <div ref={panel} role="group" aria-labelledby="chain-heading" className="chain rounded-ui border border-line-strong bg-surface">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-4 pt-4 md:px-6 md:pt-5">
+        <h2 id="chain-heading" className="font-semibold tracking-tight">{heading}</h2>
         <p className="text-sm text-muted">{note}</p>
       </div>
 
-      <div className="grid md:grid-cols-[21.5rem_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <div className="px-4 py-3 md:border-r md:border-line md:px-6 md:py-5">
-          <Pipeline state={state} />
-        </div>
-      <div className="needs-js flex min-h-50 flex-col justify-between gap-3 border-line px-4 py-4 max-md:border-t md:justify-center md:gap-6 md:px-6 lg:col-span-2 lg:row-start-2 lg:min-h-22 lg:flex-row lg:items-center lg:justify-between lg:border-t">
+      <div className="flex justify-center px-4 pt-4 md:px-6 md:pt-6">
+        <Pipeline state={state} />
+      </div>
+
+      <div className="needs-js flex min-h-28 flex-col justify-center gap-3 px-4 pt-1 pb-4 md:min-h-18 md:flex-row md:items-center md:justify-between md:px-6 md:pt-0">
         <div>
           <p ref={status} tabIndex={-1} aria-live="polite" className={`outline-none ${isAwaiting ? 'font-medium text-signal-text' : ''}`}>
             {describe(state)}
           </p>
           <p aria-live="polite" className="text-sm text-muted">
-            {verdict ?? (isTampered ? messages.tampered : isAwaiting && state.hasWaitedLong ? messages.waitedLong : null)}
+            {isAwaiting && state.hasWaitedLong && messages.waitedLong}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {canInspect && (
-            <>
-              <Button variant="quiet" onClick={() => void release.verifyChain()}>{buttons.verify}</Button>
-              <Button variant="quiet" onClick={release.tamperWithRecord}>{buttons.tamper}</Button>
-            </>
-          )}
+        <div className="flex gap-3">
           {isAwaiting && (
             <>
-              <Button variant="secondary" onClick={reject}>{buttons.reject}</Button>
               <Button variant="signal" onClick={approve}>{buttons.approve}</Button>
+              <Button variant="secondary" onClick={reject}>{buttons.reject}</Button>
             </>
           )}
-          {isOver && <Button variant="secondary" onClick={runAgain}>{buttons.again}</Button>}
+          {isFinished && (
+            <>
+              <span className="md:hidden">
+                <Button variant="secondary" expands={{ id: RECORD_ID, isOpen: isRecordOpen }} onClick={() => setIsRecordOpen((open) => !open)}>
+                  {isRecordOpen ? buttons.hideRecord : buttons.showRecord}
+                </Button>
+              </span>
+              <Button variant="secondary" onClick={runAgain}>{buttons.again}</Button>
+            </>
+          )}
         </div>
       </div>
-        <div className="ledger-sheet border-t border-line px-4 py-2 md:px-6 md:py-3 md:max-lg:col-span-2 lg:border-t-0">
-          <Ledger records={records} checks={checks} />
+
+      <div id={RECORD_ID} className={`needs-js border-t border-line ${isRecordOpen ? '' : 'max-md:hidden print:block'}`}>
+        <div className="px-4 py-1 md:px-6">
+          <Ledger records={records} checks={checks} isStopped={state.phase === 'stopping' || state.phase === 'stopped'} />
+        </div>
+        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 border-t border-line px-4 py-0.5 md:px-6">
+          <div className="flex gap-x-5">
+            {canInspect && (
+              <>
+                <Button variant="quiet" onClick={() => void release.verifyChain()}>{buttons.verify}</Button>
+                {!isTampered && <Button variant="quiet" onClick={tamper}>{buttons.tamper}</Button>}
+              </>
+            )}
+          </div>
+          <p ref={recordStatus} tabIndex={-1} aria-live="polite" className="text-sm text-muted outline-none max-md:pb-3">
+            {canInspect ? (verdict ?? (isTampered && messages.tampered)) : messages.inspectLater}
+          </p>
         </div>
       </div>
       <p className="needs-no-js border-t border-line px-4 py-4 text-muted md:px-6">{noScript}</p>

@@ -8,5 +8,5 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   secondary: 'border-line-strong px-5 font-medium hover:border-text',
   /** Only for the approval gate. */
   signal: 'border-transparent bg-signal-text px-5 font-medium text-on-accent hover:bg-text hover:text-bg',
-  quiet: 'border-transparent px-1 text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-text',
+  quiet: 'border-transparent text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-text',
 }

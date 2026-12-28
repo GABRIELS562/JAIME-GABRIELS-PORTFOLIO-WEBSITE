@@ -1,9 +1,12 @@
 import { content } from '../content'
 import { SHORT_HASH, type SealedEntry } from './hash'
+import { STAGES } from './machine'
 
 type LedgerProps = {
   records: readonly SealedEntry[]
   checks: readonly boolean[] | null
+  /** A stopped release has no stages left to wait for. */
+  isStopped: boolean
 }
 
 const clock = (iso: string): string => new Date(iso).toLocaleTimeString('en-GB')
@@ -24,8 +27,11 @@ function Check({ isValid }: { isValid: boolean }) {
  * A real table. On phones CSS lays each row out on two lines, which would drop
  * the table semantics in some browsers, so the roles are written out.
  */
-export function Ledger({ records, checks }: LedgerProps) {
-  const { columns, ledgerLabel, stages, rollback } = content.chain
+export function Ledger({ records, checks, isStopped }: LedgerProps) {
+  const { columns, ledgerLabel, stages, stopped, statuses } = content.chain
+  const recorded = new Set(records.map(({ stage }) => stage))
+  const pending = isStopped ? [] : STAGES.filter((stage) => !recorded.has(stage))
+
   return (
     <table role="table" aria-label={ledgerLabel} className="ledger">
       <thead role="rowgroup">
@@ -39,21 +45,30 @@ export function Ledger({ records, checks }: LedgerProps) {
       </thead>
       <tbody role="rowgroup">
         {records.map(({ time, stage, result, prev, hash }, index) => (
-          <tr key={stage} role="row" data-valid={checks?.[index]}>
+          <tr key={`${stage}-recorded`} role="row" data-valid={checks?.[index]}>
             <td role="cell" className="cell-time">{clock(time)}</td>
-            <td role="cell" className="cell-stage">{stage === 'rollback' ? rollback : stages[stage]}</td>
+            <td role="cell" className="cell-stage">{stage === 'stopped' ? stopped : stages[stage]}</td>
             <td role="cell" className="cell-result">{result}</td>
             <td role="cell" className="cell-prev">
               {prev.slice(0, SHORT_HASH)}
               {index > 0 && (
-                <svg className="link" viewBox="0 0 24 44" aria-hidden="true">
-                  <path d="M20 10V38H4" />
+                <svg className="link" viewBox="0 0 24 36" aria-hidden="true">
+                  <path d="M20 8V30H4" />
                 </svg>
               )}
             </td>
             <td role="cell" className="cell-hash">
               {hash.slice(0, SHORT_HASH)} {checks && <Check isValid={checks[index] ?? false} />}
             </td>
+          </tr>
+        ))}
+        {pending.map((stage) => (
+          <tr key={stage} role="row" data-pending="">
+            <td role="cell" className="cell-time" />
+            <td role="cell" className="cell-stage">{stages[stage]}</td>
+            <td role="cell" className="cell-result">{statuses.waiting}</td>
+            <td role="cell" className="cell-prev" />
+            <td role="cell" className="cell-hash" />
           </tr>
         ))}
       </tbody>

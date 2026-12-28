@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useState, type RefObject } from 'react'
 import { seal, tamper, verify, type SealedEntry } from './hash'
-import { initialState, isSettled, transition } from './machine'
+import { initialState, isOver, transition } from './machine'
 
 const STEP_MS = 1500 // four stages, so about six seconds to the gate
 const LONG_WAIT_MS = 10_000
@@ -45,7 +45,7 @@ export function useRelease(ref: RefObject<Element | null>) {
   const { phase, entries } = state
 
   useEffect(() => {
-    if (!isWatched || phase === 'released' || phase === 'rolledBack') return
+    if (!isWatched || isOver(phase)) return
     if (phase === 'awaiting') {
       const timer = setTimeout(() => dispatch({ type: 'waitedLong' }), LONG_WAIT_MS)
       return () => clearTimeout(timer)
@@ -76,7 +76,7 @@ export function useRelease(ref: RefObject<Element | null>) {
     records,
     checks,
     isTampered,
-    canInspect: isSettled(phase) && records.length === entries.length,
+    canInspect: isOver(phase) && records.length === entries.length,
     approve: useCallback(() => dispatch({ type: 'approve', time: now() }), []),
     reject: useCallback(() => dispatch({ type: 'reject', time: now() }), []),
     runAgain: useCallback(() => {

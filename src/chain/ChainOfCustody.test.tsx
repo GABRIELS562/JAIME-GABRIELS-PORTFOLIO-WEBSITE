@@ -37,7 +37,12 @@ const runIsRecorded = async () => {
   await screen.findByRole('button', { name: 'Verify chain' })
 }
 
-const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
+/** Rows that have been written, not the ones still waiting. */
+const rows = () =>
+  within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .filter((row) => !row.hasAttribute('data-pending'))
 
 test('approving releases and records who approved', async () => {
   const user = userEvent.setup()
@@ -51,14 +56,14 @@ test('approving releases and records who approved', async () => {
   expect(screen.queryByRole('button', { name: 'Approve release' })).toBeNull()
 })
 
-test('rejecting records a rollback and never deploys', async () => {
+test('rejecting stops the release and never deploys', async () => {
   const user = userEvent.setup()
   render(<ChainOfCustody />)
 
   await user.click(await screen.findByRole('button', { name: 'Reject' }))
 
   await runIsRecorded()
-  expect(rows().at(-1)?.textContent).toContain('Rollback')
+  expect(rows().at(-1)?.textContent).toContain('production unchanged')
   expect(within(screen.getByRole('table')).queryByText('Deploy')).toBeNull()
 })
 
@@ -83,7 +88,15 @@ test('focus moves to the outcome when the decision buttons go away', async () =>
   const user = userEvent.setup()
   render(<ChainOfCustody />)
   await user.click(await screen.findByRole('button', { name: 'Reject' }))
-  expect(document.activeElement?.tagName).toBe('P')
+  expect(document.activeElement?.textContent).toMatch(/^(Rejected|Stopped)\./)
+})
+
+test('focus moves to the explanation when the tamper button goes away', async () => {
+  const user = userEvent.setup()
+  render(<ChainOfCustody />)
+  await user.click(await screen.findByRole('button', { name: 'Reject' }))
+  await user.click(await screen.findByRole('button', { name: 'Tamper with a record' }))
+  expect(document.activeElement?.textContent).toMatch(/^The Scan record was changed/)
 })
 
 test('nothing runs while off screen, and the run starts on scrolling to it', async () => {
@@ -105,4 +118,10 @@ test('nothing runs in a hidden tab, and the run starts when it comes to the fron
   hidden.mockReturnValue(false)
   act(() => void document.dispatchEvent(new Event('visibilitychange')))
   expect(await screen.findByRole('button', { name: 'Approve release' })).toBeTruthy()
+})
+
+test('the record cannot be tampered with before a decision', async () => {
+  render(<ChainOfCustody />)
+  await screen.findByRole('button', { name: 'Approve release' })
+  expect(screen.queryByRole('button', { name: 'Tamper with a record' })).toBeNull()
 })
