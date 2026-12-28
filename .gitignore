@@ -10,3 +10,4 @@ assets-src/
 .dev.vars*
 .DS_Store
 *.tsbuildinfo
+.lighthouseci/
