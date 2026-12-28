@@ -41,9 +41,11 @@ jobs:
           path: dist
           include-hidden-files: true
           retention-days: 30 # as long as an approval can wait
+      # The runner's own Chrome: Ubuntu blocks the sandbox of downloaded browsers.
       - name: Lighthouse budgets
-        run: |
-          CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")" npm run lighthouse
+        run: npm run lighthouse
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
 
   secrets:
     runs-on: ubuntu-24.04
