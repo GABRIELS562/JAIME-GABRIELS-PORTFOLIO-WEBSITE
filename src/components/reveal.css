@@ -1,0 +1,34 @@
+/* Content is visible by default. RevealOnScroll marks what is still below the
+   fold as "pending", so nothing is hidden without JavaScript, in print, or
+   under reduced motion. */
+.diagram path { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.diagram .flow { stroke: var(--accent); stroke-width: 2; }
+.diagram rect { fill: var(--bg); stroke: var(--line-strong); }
+.diagram text { fill: var(--text); font-size: 15px; font-weight: 500; }
+.diagram .note { fill: var(--text-muted); font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
+.diagram [data-kind='gate'] rect { stroke: var(--signal); stroke-width: 1.5; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity var(--duration-reveal) var(--ease-entry),
+      transform var(--duration-reveal) var(--ease-entry);
+  }
+  [data-reveal='pending'] { opacity: 0; transform: translateY(12px); }
+
+  .timeline-line {
+    transform-origin: top;
+    transition: transform calc(2 * var(--duration-draw)) var(--ease-entry);
+  }
+  [data-reveal='pending'].timeline-line { opacity: 1; transform: scaleY(0); }
+
+  .diagram .flow { transition: opacity var(--duration-reveal) var(--ease-entry); }
+  .diagram[data-reveal='pending'] .flow { opacity: 0; }
+  .diagram .edge:nth-of-type(1) .flow { transition-delay: 300ms; }
+  .diagram .edge:nth-of-type(2) .flow { transition-delay: 500ms; }
+  .diagram .edge:nth-of-type(3) .flow { transition-delay: 700ms; }
+  .diagram .edge:nth-of-type(4) .flow { transition-delay: 900ms; }
+  .diagram .edge:nth-of-type(5) .flow { transition-delay: 1100ms; }
+  .diagram .edge:nth-of-type(6) .flow { transition-delay: 1300ms; }
+  .diagram .edge:nth-of-type(7) .flow { transition-delay: 1500ms; }
+}
