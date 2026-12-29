@@ -16,6 +16,7 @@ from Jaime and cannot be checked from this repository.
 | Built on AWS for clients, using Terraform | Jaime's CV ("AWS client proofs of concept") |
 | Only DevOps engineer on a new eight-service platform, from supplier handover to staging; checksum-verified images brought in through a jump box; services scaled and pods deleted under load with no work lost or duplicated | Jaime's CV ("New platform deployment"). Names no client or product |
 | Certified in Kubernetes (CKA), AWS (Solutions Architect Associate) and Terraform (Associate); Cape Town; open to relocation | Jaime's CV |
+| Tools listed under "What I work with" | Jaime's CV; Podman, Quay and F5 also stated by Jaime, 2026-12-28. Argo CD is used in the home project |
 | All certifications and qualifications in that section, with their years | Jaime's CV, sidebar |
 | LinkedIn address | Stated by Jaime, 2026-12-28. The address on the CV was wrong |
 

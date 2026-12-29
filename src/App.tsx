@@ -7,6 +7,7 @@ import { Hero } from './sections/Hero'
 import { Lessons } from './sections/Lessons'
 import { Qualifications } from './sections/Qualifications'
 import { Story } from './sections/Story'
+import { Tools } from './sections/Tools'
 
 export function App() {
   return (
@@ -21,6 +22,7 @@ export function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Story />
+        <Tools />
         <Lessons />
         <Qualifications />
         <Contact />

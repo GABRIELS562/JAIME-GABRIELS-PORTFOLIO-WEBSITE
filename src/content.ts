@@ -113,6 +113,17 @@ export const content = {
       ],
     },
   },
+  tools: {
+    heading: 'What I work with',
+    groups: [
+      { name: 'Platforms', items: 'Kubernetes, OpenShift, Helm, Podman, Quay' },
+      { name: 'Pipelines', items: 'GitLab CI/CD, GitHub Actions, Argo CD' },
+      { name: 'Cloud', items: 'AWS, Terraform, Terragrunt' },
+      { name: 'Security', items: 'HashiCorp Vault; scanning of code, containers and secrets' },
+      { name: 'Monitoring', items: 'Prometheus, Grafana, ELK' },
+      { name: 'Systems and code', items: 'Linux, F5, Python, Bash, SQL' },
+    ],
+  },
   lessons: {
     heading: 'What went wrong, and what I changed',
     intro:
