@@ -63,4 +63,8 @@ nothing can go live ungated.
 colour, come from Devicon (MIT) and are part of the page, so nothing loads from
 another site. They are vendor logos, not the official certification badges.
 
+**Cloudflare may not alter the page.** Web Analytics is on for the whole
+domain and adds its script to every site under it. The `no-transform` header
+opts this one out, and the content security policy blocks the script anyway.
+
 **TypeScript 6.0, not 7.** typescript-eslint does not support 7 yet.
