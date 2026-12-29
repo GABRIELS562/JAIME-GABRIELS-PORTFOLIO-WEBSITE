@@ -49,7 +49,7 @@ export const content = {
   hero: {
     story:
       'I build and run the pipelines that take code into production. Until 2024 I was a forensic DNA analyst and gave expert evidence in court.',
-    facts: ['Certified in Kubernetes (CKA), AWS and Terraform', 'Cape Town', 'Open to relocation'],
+    facts: ['Certified in Kubernetes (CKA), AWS and Terraform', 'Cape Town, open to relocation'],
   },
   actions: { cv: 'Request CV', linkedin: 'LinkedIn', github: 'GitHub' },
   chain: {

@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { content } from '../content'
-import { ButtonLink } from './ButtonLink'
 import { ThemeToggle } from './ThemeToggle'
 
 const MENU_ID = 'site-menu'
 const LINK = 'flex min-h-11 items-center decoration-2 underline-offset-4 hover:underline'
 
 export function Nav() {
-  const { actions, nav, person } = content
+  const { nav, person } = content
   const [isOpen, setIsOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
 
@@ -49,7 +48,6 @@ export function Nav() {
           ))}
           <div className="flex items-center gap-2 max-md:-ml-3 md:ml-auto">
             <ThemeToggle />
-            <ButtonLink href={person.cvRequest}>{actions.cv}</ButtonLink>
           </div>
         </div>
       </nav>

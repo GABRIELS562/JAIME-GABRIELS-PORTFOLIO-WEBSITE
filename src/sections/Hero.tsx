@@ -13,7 +13,7 @@ export function Hero() {
         </div>
         <div className="lg:row-span-2">
           <p className="max-w-[48ch] text-story leading-snug text-pretty lg:mt-1">{hero.story}</p>
-          <ul className="mt-2.5 flex flex-wrap gap-x-5 text-[0.9375rem] text-muted">
+          <ul className="mt-3 space-y-0.5 text-[0.9375rem] leading-snug text-muted">
             {hero.facts.map((fact) => (
               <li key={fact}>{fact}</li>
             ))}
