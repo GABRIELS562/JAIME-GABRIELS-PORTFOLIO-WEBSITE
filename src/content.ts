@@ -103,12 +103,13 @@ export const content = {
     paragraphs: [
       'I was a DNA analyst at the South African Police Service (SAPS) Forensic Science Laboratory for almost 16 years. Every sample had a record of who had handled it, and I had to be able to account for that record in court.',
       'In 2024 I moved into software and built a laboratory information system at LabDNA Scientific. It had to keep the same kind of record.',
-      'I have been a DevOps engineer at an IT consultancy since December 2025. On OpenShift, I replaced manual deployments with GitLab pipelines that wait for approval and can roll back automatically. I have also built on AWS for clients, using Terraform.',
+      'I have been a DevOps engineer at an IT consultancy since December 2025. Most of my work is on OpenShift, and I have also built on AWS for clients, using Terraform.',
     ],
     work: {
-      title: 'Bringing a new platform to staging',
+      title: 'What I do now',
       paragraphs: [
-        'I led the deployment of a new eight-service Java platform on OpenShift, from supplier handover to a running staging environment. I then tested it under load and confirmed that no work was lost or duplicated.',
+        'I run releases for a live Java platform. I replaced manual deployments with GitLab pipelines that check each release, wait for approval, roll out in stages and can roll back automatically.',
+        'I also handle incidents, security scanning and Java upgrades, and I led the deployment of a second platform from supplier handover to staging.',
       ],
     },
   },
