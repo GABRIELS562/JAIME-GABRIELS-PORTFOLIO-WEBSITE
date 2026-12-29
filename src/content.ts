@@ -108,7 +108,7 @@ export const content = {
     work: {
       title: 'Bringing a new platform to staging',
       paragraphs: [
-        'I was the only DevOps engineer on a new platform of eight services, and took it from supplier handover to a running staging environment. I then tested it under load and confirmed that no work was lost or duplicated.',
+        'I led the deployment of a new eight-service Java platform on OpenShift, from supplier handover to a running staging environment. I then tested it under load and confirmed that no work was lost or duplicated.',
       ],
     },
   },
