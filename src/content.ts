@@ -51,7 +51,7 @@ export const content = {
       'I build and run the pipelines that take code into production. Until 2024 I was a forensic DNA analyst and gave expert evidence in court.',
     facts: ['Certified in Kubernetes (CKA), AWS and Terraform', 'Cape Town, open to relocation'],
   },
-  actions: { cv: 'Request CV', linkedin: 'LinkedIn', github: 'GitHub' },
+  actions: { email: 'Email me', cv: 'Request CV', linkedin: 'LinkedIn', github: 'GitHub' },
   chain: {
     heading: 'This release goes nowhere until you approve it.',
     note: 'The release is simulated. The peaks are drawn from each record’s digital fingerprint, a real SHA-256 hash that also depends on the record before it.',
