@@ -9,7 +9,7 @@ function List({ id, heading, items, columns }: { id: string; heading: string; it
       <ul aria-labelledby={id} className={`mt-4 gap-x-12 ${columns ?? ''}`}>
         {items.map(({ name, detail }) => (
           <li key={name} className="break-inside-avoid border-t border-line py-3 leading-snug">
-            <span className="font-bold">{name}</span>
+            {name}
             {detail && <span className="block text-[0.9375rem] text-muted">{detail}</span>}
           </li>
         ))}

@@ -70,7 +70,7 @@ export function Trace({ state, records, checks, isTampered }: TraceProps) {
               <p className="min-h-[1.375em] font-mono text-sm">{record?.hash.slice(0, SHORT_HASH)}</p>
             </div>
             {/* Seven names do not fit on a phone: it shows the two that matter. */}
-            <p className="stage-name min-h-[1.375em] pl-3 text-xs font-bold whitespace-nowrap md:hidden" aria-hidden="true">
+            <p className="stage-name min-h-[1.375em] pl-3 text-sm font-bold whitespace-nowrap md:hidden" aria-hidden="true">
               {(stage === 'gate' || isFalse) && <span className={isFalse ? 'changed' : undefined}>{stages[stage]}</span>}
             </p>
             <p className="verdict min-h-[1.5em] text-center text-sm font-bold md:text-left" data-match={check?.isMatch || undefined}>

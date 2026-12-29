@@ -15,7 +15,7 @@ export const content = {
     cvRequest: `mailto:${EMAIL}?subject=CV%20request%3A%20Jaime%20Gabriels`,
     github: 'https://github.com/GABRIELS562',
     linkedin: 'https://www.linkedin.com/in/jaime-gabriels-643132386/',
-    /** For search engines only. The page leaves the full list to the CV. */
+    /** For search engines only. */
     skills: [
       'DevOps',
       'Platform engineering',
@@ -54,7 +54,7 @@ export const content = {
   actions: { cv: 'Request CV', linkedin: 'LinkedIn', github: 'GitHub' },
   chain: {
     heading: 'This release goes nowhere until you approve it.',
-    note: 'The release is simulated. The peaks are each record’s fingerprint: a real SHA-256 hash that includes the one before it.',
+    note: 'The release is simulated. The peaks are drawn from each record’s digital fingerprint, a real SHA-256 hash that also depends on the record before it.',
     pipelineLabel: 'Release pipeline',
     ledgerLabel: 'Release record',
     noScript: 'This demonstration needs JavaScript. The rest of the page does not.',
@@ -101,15 +101,14 @@ export const content = {
   story: {
     heading: 'How I got here',
     paragraphs: [
-      'I was a DNA analyst at the SAPS Forensic Science Laboratory for almost 16 years. Every sample had a record of who had handled it, and I had to be able to account for that record in court.',
+      'I was a DNA analyst at the South African Police Service (SAPS) Forensic Science Laboratory for almost 16 years. Every sample had a record of who had handled it, and I had to be able to account for that record in court.',
       'In 2024 I moved into software and built a laboratory information system at LabDNA Scientific. It had to keep the same kind of record.',
       'I have been a DevOps engineer at an IT consultancy since December 2025. On OpenShift, I replaced manual deployments with GitLab pipelines that wait for approval and can roll back automatically. I have also built on AWS for clients, using Terraform.',
     ],
     work: {
       title: 'Bringing a new platform to staging',
       paragraphs: [
-        'I was the only DevOps engineer on a new platform of eight services, and took it from supplier handover to a running staging environment. Its images could not be pulled from outside, so I brought them in through a jump box, with their checksums verified.',
-        'I then scaled services and deleted pods under load, and confirmed that no work was lost or duplicated.',
+        'I was the only DevOps engineer on a new platform of eight services, and took it from supplier handover to a running staging environment. I then tested it under load and confirmed that no work was lost or duplicated.',
       ],
     },
   },
@@ -150,7 +149,7 @@ export const content = {
       },
       {
         id: 'memory',
-        title: 'Nothing said it was memory',
+        title: 'The health checks failed, but the cause was memory',
         paragraphs: [
           'On my home Kubernetes cluster, health checks timed out and the service kept dropping out. The cause was the model registry, which stores each version of the model. It was going over its 1 GiB memory limit and being shut down.',
           'It was one of five faults that only appeared on the cluster. All five are fixed and written up.',
@@ -194,7 +193,7 @@ export const content = {
     },
   },
   qualifications: {
-    heading: 'Certifications and qualifications',
+    heading: 'Qualifications',
     certifications: {
       heading: 'Certifications',
       items: [
@@ -206,13 +205,13 @@ export const content = {
         { name: 'AWS Cloud Practitioner' },
         { name: 'Microsoft Azure Fundamentals' },
         { name: 'PCAP Python Associate' },
-        { name: 'AWS Solutions Architect Professional', detail: 'In progress, March 2027' },
+        { name: 'AWS Solutions Architect Professional', detail: 'In progress, expected March 2027' },
       ],
     },
     education: {
-      heading: 'Qualifications',
+      heading: 'Education',
       items: [
-        { name: 'Master of Business Leadership', detail: 'UNISA SBL, 2017' },
+        { name: 'Master of Business Leadership', detail: 'UNISA School of Business Leadership, 2017' },
         { name: 'B.Sc. Biotechnology', detail: 'University of the Western Cape, 2007' },
         { name: 'Software Development Bootcamp', detail: 'Codespace Academy, 2024' },
       ],
