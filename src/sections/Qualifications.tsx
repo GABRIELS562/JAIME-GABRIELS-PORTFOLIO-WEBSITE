@@ -1,16 +1,20 @@
+import { Logo, type LogoName } from '../components/Logo'
 import { content } from '../content'
 
-type Item = { readonly name: string; readonly detail?: string }
+type Item = { readonly logo?: LogoName; readonly name: string; readonly detail?: string }
 
 function List({ id, heading, items, columns }: { id: string; heading: string; items: readonly Item[]; columns?: string }) {
   return (
     <div>
       <h3 id={id} className="text-title font-extrabold">{heading}</h3>
       <ul aria-labelledby={id} className={`mt-4 gap-x-12 ${columns ?? ''}`}>
-        {items.map(({ name, detail }) => (
-          <li key={name} className="break-inside-avoid border-t border-line py-3 leading-snug">
-            {name}
-            {detail && <span className="block text-[0.9375rem] text-muted">{detail}</span>}
+        {items.map(({ logo, name, detail }) => (
+          <li key={name} className="flex break-inside-avoid gap-x-3 border-t border-line py-3 leading-snug">
+            {logo && <Logo name={logo} />}
+            <span>
+              {name}
+              {detail && <span className="block text-[0.9375rem] text-muted">{detail}</span>}
+            </span>
           </li>
         ))}
       </ul>

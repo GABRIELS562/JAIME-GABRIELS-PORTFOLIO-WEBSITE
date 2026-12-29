@@ -59,4 +59,8 @@ environment. Pull requests keep the built site as an artifact instead.
 no protection. `DEPLOY_ENABLED` stays unset until the reviewer is in place, so
 nothing can go live ungated.
 
+**Small logos beside the certifications, at Jaime's request.** They are one
+colour, come from Devicon (MIT) and are part of the page, so nothing loads from
+another site. They are vendor logos, not the official certification badges.
+
 **TypeScript 6.0, not 7.** typescript-eslint does not support 7 yet.
